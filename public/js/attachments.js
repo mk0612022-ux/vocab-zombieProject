@@ -69,6 +69,8 @@ G.Attach = (function () {
 
   // ---------------- what a gun can have on ----------------
   const familyOf = (def) => (G.ViewModel ? G.ViewModel.family(def) : "rifle");
+  // (story series, round 11) a skin made for some families only -- Exam Day, a pistol's: `only`
+  const skinFits = (k, def) => { const s = G.GUN_SKINS[k]; return !!s && (!s.only || !def || s.only.includes(familyOf(def))); };
   // a gun with its own scope: one on its model, or a zoom of its own that the
   // game draws a scope's ring for (the peep and the .50's frame are iron
   // sights looked through zoomed: an optic can take their place)
@@ -98,13 +100,13 @@ G.Attach = (function () {
     if (preview && preview[def.id]) {
       const P = preview[def.id], out = {};
       SLOTS().forEach((s) => { if (P[s] && allowed(def, s).includes(P[s])) out[s] = P[s]; });
-      if (P.skin && G.GUN_SKINS[P.skin] && P.skin !== "factory") out.skin = P.skin;
+      if (P.skin && G.GUN_SKINS[P.skin] && P.skin !== "factory" && skinFits(P.skin, def)) out.skin = P.skin;
       return out;
     }
     const D = data(), own = D.loadout[def.id], fam = D.family[familyOf(def)] || {}, src = own || fam, out = {};
     SLOTS().forEach((s) => { const v = src[s]; if (v && allowed(def, s).includes(v) && unlocked(v)) out[s] = v; });
     const sk = src.skin;
-    if (sk && G.GUN_SKINS[sk] && unlocked("skin:" + sk)) out.skin = sk;
+    if (sk && G.GUN_SKINS[sk] && unlocked("skin:" + sk) && skinFits(sk, def)) out.skin = sk;
     return out;
   }
   const sig = (L) => SLOTS().map((s) => L[s] || "").join(",");
@@ -172,7 +174,7 @@ G.Attach = (function () {
   }
   function setSkin(id, skin) {
     const def = G.WEAPON_DEFS[id];
-    if (!def || (skin && (!G.GUN_SKINS[skin] || !unlocked("skin:" + skin)))) return false;
+    if (!def || (skin && (!G.GUN_SKINS[skin] || !unlocked("skin:" + skin) || !skinFits(skin, def)))) return false;
     const L = ownOf(def);
     if (skin && skin !== "factory") L.skin = skin; else delete L.skin;
     changed();
@@ -433,6 +435,24 @@ G.Attach = (function () {
       }
     }
 
+    // ---- (story series, round 11) a charm: looks only (decision D9) -- the LexiLens one: a small pair of the
+    // glasses on a short chain, hanging off the bottom of the grip (or of the receiver)
+    if (L.charm && G.ATTACHMENTS[L.charm] && G.ATTACHMENTS[L.charm].model.kind === "charm") {
+      const at = (An.grip || An.port || V(0, -0.06, 0)).clone().add(V(0.018, -0.006, 0.012));
+      const steel = mat(0xb9c0c6, "metal"), frame = mat(0x23272d, "polymer");
+      for (let i = 0; i < 3; i++) box(0.0035, 0.009, 0.0035, at.x, at.y - 0.004 - i * 0.0085, at.z, steel, null, i % 2 ? 0.5 : 0);   // its chain
+      const c = at.clone().add(V(0, -0.036, 0));
+      box(0.006, 0.006, 0.006, c.x, c.y + 0.008, c.z, steel);                                                   // the ring
+      [-1, 1].forEach((s) => {                                                                                   // the two rims
+        const x = c.x + s * 0.0125;
+        box(0.021, 0.003, 0.004, x, c.y + 0.0065, c.z, frame); box(0.021, 0.003, 0.004, x, c.y - 0.0065, c.z, frame);
+        box(0.003, 0.016, 0.004, x - 0.009, c.y, c.z, frame); box(0.003, 0.016, 0.004, x + 0.009, c.y, c.z, frame);
+        box(0.016, 0.011, 0.0015, x, c.y, c.z, new THREE.MeshBasicMaterial({ color: 0x5ad8ff, transparent: true, opacity: 0.85 }));   // the lens's glow
+      });
+      box(0.006, 0.003, 0.004, c.x, c.y + 0.004, c.z, frame);                                                   // the bridge
+      g.userData.charmAt = c.clone();
+    }
+
     // ---- its skin (js/gunskins.js) ----
     if (L.skin && G.GunSkins) G.GunSkins.apply(g, L.skin, def);
     return g;
@@ -608,7 +628,17 @@ G.Attach = (function () {
       spellRun: Math.max(D.spellBest || 0, (Lr && Lr.spellRun) || 0),
       notes: { level1: !!ach.notes_level1, level2: !!ach.notes_level2, level3: !!ach.notes_level3 },
       bosses: D.bossesBest || 0,
+      story: storyDone(),
     };
+  }
+  // (story series, round 11) a chapter of Story Mode finished, and every one of its collectibles found (its save)
+  function storyDone() {
+    const out = {}, st = G.save && G.save.story && G.save.story.ch;
+    Object.keys(st || {}).forEach((id) => {
+      const d = st[id], c = G.Story && G.Story.chapter(id), main = ((c && c.collectibles) || []).filter((x) => !x.extra);
+      out[id] = { done: !!(d && d.done), all: main.length > 0 && main.every((x) => (d.collected || []).includes(x.id)) };
+    });
+    return out;
   }
   function met(u, P) {
     switch (u.kind) {
@@ -619,6 +649,7 @@ G.Attach = (function () {
       case "spellRun": return P.spellRun >= u.n;
       case "notes": return !!P.notes[u.level];
       case "bosses": return P.bosses >= u.n;
+      case "story": return !!(P.story && P.story[u.ch] && P.story[u.ch][u.what]);
       default: return false;
     }
   }
@@ -631,6 +662,7 @@ G.Attach = (function () {
       case "topic": return [Math.floor((P.topics[u.topic] || 0) * 100), Math.round(u.share * 100)];
       case "spellRun": return [P.spellRun, u.n];
       case "bosses": return [P.bosses, u.n];
+      case "story": return [P.story && P.story[u.ch] && P.story[u.ch][u.what] ? 1 : 0, 1];
       default: return [P.notes[u.level] ? 1 : 0, 1];
     }
   }
@@ -706,6 +738,7 @@ G.Attach = (function () {
     const u = G.ATTACH_UNLOCKS.find((x) => x.id === id);
     if (!u) return "";
     if (u.kind === "notes") { const lv = G.getLevel(+u.level.slice(5)); return T("unlock.notes", { level: lv ? lv.name : u.level }); }
+    if (u.kind === "story") { const c = G.Story && G.Story.chapter(u.ch); return T("unlock.story." + u.what, { n: c ? c.n : 1, title: c ? T(c.title) : u.ch }); }
     const [a, b] = along(u, P || progress());
     const what = u.kind === "topic" ? T("unlock.topic", { topic: G.topicLabel(u.topic), n: b }) : T("unlock." + u.kind, { n: u.n });
     return won ? what : what + " (" + Math.min(a, b) + "/" + b + ")";
@@ -723,7 +756,7 @@ G.Attach = (function () {
       const locked = shut.map((id) => `<div class="att-lock">🔒 ${esc(T("att." + id + ".name"))}: ${esc(cond(id))}</div>`).join("");
       return `<div class="att-row"><label for="att-${s}">${esc(T("att.slot." + s))}</label><select id="att-${s}" data-slot="${s}">${opts}</select>${cur}${locked}</div>`;
     }).join("");
-    const skins = Object.keys(G.GUN_SKINS).filter((k) => unlocked("skin:" + k));
+    const skins = Object.keys(G.GUN_SKINS).filter((k) => unlocked("skin:" + k) && skinFits(k, def));
     const skinRow = `<div class="att-row"><label for="att-skin">${esc(T("att.slot.skin"))}</label><select id="att-skin">${skins.map((k) => `<option value="${k}"${(L.skin || "factory") === k ? " selected" : ""}>${esc(skinName(k))}</option>`).join("")}</select><div class="att-desc">${esc(T("att.skinNote"))}</div></div>`;
     const fam = `<label class="att-fam"><input type="checkbox" id="att-family"${shared ? " checked" : ""}> ${esc(T("att.forFamily", { family: T("family." + familyOf(def)) }))}</label>`;
     const note = editable(where) ? "" : `<div class="att-lock">${esc(T("att.onlyShop"))}</div>`;

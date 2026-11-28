@@ -54,4 +54,9 @@ G.STORY_WORDS.ch1 = {
   // card after a wrong plate would read the same meaning twice): js/story/principal.js ownGloss
   disciplinary: { th: "เกี่ยวกับวินัย; ทางวินัย", zh: "纪律的；惩戒的", fr: "disciplinaire", en: "about rules and punishment" },
   disciplined: { th: "มีวินัย", zh: "有纪律的；自律的", fr: "discipliné", en: "able to control yourself and keep to rules" },
+  // (story round 11) three of the four golden words -- the bank has integrity; these three join it with words-draft.csv
+  // (decision D1, its rows' meanings): until then, a golden word's card shows this
+  shortcut: { th: "ทางลัด", zh: "捷径", fr: "raccourci", en: "a quicker way of getting somewhere or of doing something" },
+  fluent: { th: "คล่องแคล่ว/พูดได้คล่อง", zh: "流利", fr: "fluide", en: "able to speak or write a language easily and well" },
+  perseverance: { th: "ความพากเพียร", zh: "毅力", fr: "persévérance", en: "the quality of continuing to try even when something is difficult" },
 };

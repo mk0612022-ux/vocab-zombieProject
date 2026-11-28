@@ -116,7 +116,8 @@ G.Distract = {
     const kb = G.wordKey(b), ka = G.wordKey(a);
     return this.similar(a).some((p) => G.wordKey(p) === kb) || this.similar(b).some((p) => G.wordKey(p) === ka);
   },
-  lookAlikesWanted(pair) { return G.SRS.box(pair) >= G.CONFIG.distractors.fromBox; },
+  // (story series, round 11: a chapter's language axis has its own box -- never, from 2, from the start: js/story/difficulty.js)
+  lookAlikesWanted(pair) { const k = G.StoryDiff ? G.StoryDiff.lookFrom() : null; return G.SRS.box(pair) >= (k == null ? G.CONFIG.distractors.fromBox : k); },
 
   // n wrong answers for a question on `pair`, drawn from `pool` (the level's
   // words): look-alikes first for a word the player is getting to know,

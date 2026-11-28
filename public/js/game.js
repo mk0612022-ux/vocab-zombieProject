@@ -282,7 +282,8 @@ G.Game = {
     this.level = G.Story.level(chapterId);
     this.wordPool = G.Story.pairs(chapterId);
     if (!this.wordPool.length) this.wordPool = G.getAllBuiltinWords();
-    this.learn = G.Learn.run("classic");
+    // (story round 11: the language axis -- its clues by the word's box, js/story/difficulty.js; Classic before it)
+    this.learn = G.StoryDiff ? G.StoryDiff.rules() : G.Learn.run("classic");
     this.beginRun();
   },
   retry() {
@@ -1790,7 +1791,9 @@ G.Game = {
       const cur = this.currentWeaponId();
       const ids = drop.arena ? this.player.gunSlots : [cur !== "melee" ? cur : this.player.gunSlots[0]];
       const mags = drop.arena ? G.CONFIG.boss.arenaAmmo.magsPerGun : 2;
-      ids.forEach((id) => { if (id && this.player.ammo[id] && G.WEAPON_DEFS[id]) this.player.ammo[id].reserve += G.WEAPON_DEFS[id].magSize * mags; });
+      // (story round 11: a chapter's combat axis -- more rounds found on Story, fewer on Hard: js/story/difficulty.js)
+      const k = this.mode === "story" && G.StoryDiff ? G.StoryDiff.ammoK() : 1;
+      ids.forEach((id) => { if (id && this.player.ammo[id] && G.WEAPON_DEFS[id]) this.player.ammo[id].reserve += Math.max(1, Math.round(G.WEAPON_DEFS[id].magSize * mags * k)); });
     } else if (drop.kind === "health") {
       // (a boss's health box, as a new phase begins: a share of full health)
       const heal = drop.arena ? this.player.maxHp * G.CONFIG.boss.arenaHealth.heal : G.CONFIG.player.healthPickup;
@@ -3050,7 +3053,8 @@ G.Game = {
         // (vocabulary series, round 2, C2) the zombie carrying the word asked
         // got to the player first: a wrong answer on that word (once)
         this.learnBitten(z);
-        const dmg = z.damage * (1 - this.player.armorPct) * G.Abilities.damageTakenMult();
+        // (story round 11: a chapter's combat axis -- js/story/difficulty.js)
+        const dmg = z.damage * (1 - this.player.armorPct) * G.Abilities.damageTakenMult() * (this.mode === "story" && G.StoryDiff ? G.StoryDiff.dmgK() : 1);
         if (dmg <= 0) continue;
         this.player.hp -= dmg;
         G.Audio.sfx("hurt");
@@ -3803,6 +3807,8 @@ G.onKeyDown = function (e) {
   // (in any state: the Notes Journal opens the note reader from the menus
   // and the pause screen too, and its Escape must close the note, not quit
   // to the menu or resume the run)
+  // (story series, round 11) LEXA Assist's key -- over the window of a question too (the final test, the PA, a cabinet)
+  if (G.StoryAssist && G.StoryAssist.onKey(e)) { if (e.preventDefault) e.preventDefault(); return; }
   if (G.Modal.isOpen()) {
     if (Game.state === "GAMEPLAY" && e.code === G.save.settings.keybinds.pause && !G.Modal.pausesAll()) { Game.pause(); return; }
     G.Modal.handleKey(e);

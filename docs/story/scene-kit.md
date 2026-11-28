@@ -231,3 +231,28 @@ on: [
 - ความหมายของรูปคำในคลัง (disciplined) คือความหมายของคำหลัก: การ์ดของคำถามรูปคำจะขึ้นความหมายเดียวกันซ้ำ · บอสหลักใช้ความหมายของบทเองถ้ามีใน `practice` (`ch1words.js`, `ownGloss` ใน `principal.js`)
 - บนจอสัมผัส คำใบ้ของฉาก (`.story-hint`) และแคปชัน (`.story-whisper`) อยู่กลางจอ ทับของที่ต้องเล็งตรงเป้า: ระหว่างมีป้ายคำของโล่ body มี class `story-plates-on` แล้วสองอย่างนี้ย้ายไปซ้ายเหนือจอย · ฉากใหม่ที่มีของให้เล็งกลางจอควรทำแบบเดียวกัน
 - คนของฉากที่เป็นซอมบี้ (`cast` ที่ `who: "<id>_z"`) จะมีตาเรืองต่อเมื่อใส่ `zombie: <ชนิด>` · ปิดตา (`eyes: false`) ซ่อนทั้งตาและแพตช์
+
+## ของสะสม ความสำเร็จ รางวัล ความยาก LEXA Assist (รอบ 11)
+```js
+// ฉาก: สิ่งที่ให้หา (วางตอนเข้าฉากเสมอ ไม่ว่าเข้าที่ beat ไหน ยกเว้นที่เจอแล้วในการเล่นรอบนี้: flag found:<id>)
+finds: [{ id, at, size, lift, prompt, card: { icon, title, lines } }, { id, golden: "<คำ>", at, size, lift, sparkY, card: { lines } }]
+// บท: ของสะสม 14 ชิ้น + รางวัล (extra) · where = ฉากที่อยู่ (คำใบ้ในสมุด) · read = การ์ดที่อ่านซ้ำได้ในสมุด
+collectibles: [{ id, kind: "evidence" | "memory" | "golden" | "reward", icon, flag: "found:<id>", where: "s1", read: { title, lines }, golden?, extra? }]
+achievements: [{ id, icon, at: "finish" | "flag:<flag>" | "leave:<scene>" | "collect", rule: "noAssist" | "allItems" | "accuracy" | { not: "<flag>" } }]
+rewards: [{ id, icon, unlock: "<id ใน G.ATTACH_UNLOCKS>" } | { id, icon, item: "<id ของสะสม>" }]
+["spawn", { ..., exact: true }]   // จำนวนตามที่เขียนเสมอ (ไม่ผ่านแกนการต่อสู้)
+```
+- **ของสะสม** (`js/story/awards.js` `enter`): จุดใช้ของจาก `finds` ของฉาก (`find:<id>`) · ใช้แล้ว: flag `found:<id>` → การ์ด → `G.Story.collect` (เข้า `collected` ของเซฟทันที) · คำทองมีประกายสีทองลอยเหนือจุด การ์ดแสดงคำสีทอง ความหมาย และเข้าคำของผู้เล่น (`G.SRS.meet` กล่อง 1 ถามจากพรุ่งนี้) ถ้าคลังมีคำนั้น · คำร่าง (D1) แสดงความหมายจาก `ch1words.js` และบอกว่าจะเข้าคำของผู้เล่นเมื่อรายการคำอัปเดต
+- **สมุดบันทึก** (`js/story/notebook.js` `G.StoryNotebook.open(ch, onClose)`): ปุ่ม "Notebook" ในหน้าต่างของบทและหน้าสรุปบท · หน้าต่าง `story-notebook`
+- **ความสำเร็จ** (`awards.js`): ดูตาม `at` (flag ใหม่ทุกเฟรม · ออกจากฉาก · เก็บของ · หน้าสรุป) · ได้แล้วเข้า `achievements` ของบทและของเกม (`story_<บท>_<id>` ใน `G.ACHIEVEMENTS` มี `story: "<บท>"` แสดงเฉพาะตอน Story Mode เปิด: `G.shownAchievements()`) · ชื่อและคำอธิบาย `ach.story_<บท>_<id>.name/desc`
+- **รางวัล**: `G.ATTACH_UNLOCKS` kind `story` (`{ ch, what: "done" | "all" }`) อ่านจากเซฟของบท (`js/attachments.js` `storyDone`) · สกินที่ใช้ได้บางตระกูล: `only: ["pistol"]` · ช่อง `charm` (ของตกแต่ง ไม่มีผลกับปืน) `lexicharm` ห้อยใต้ด้ามปืน
+- **ความยาก 2 แกน** (`js/story/difficulty.js`, `G.CONFIG.story.difficulty`): การต่อสู้คูณดาเมจที่โดน (`game.js` ตอนโดนกัด · `miniboss.js` `principal.js` `escort.js`) จำนวนในกลุ่มของ action `spawn` ของฉาก (โมดูลบอสคุมจำนวนเอง · ส่วนที่เพิ่มไม่พาซอมบี้ยืนพร้อมกันเกิน `aliveCap`) กระสุนจาก `give` / `drop` · ภาษาคือ `G.Game.learn` ของบท (`rules()`: clue ตามกล่อง) `G.Distract.lookAlikesWanted` (กล่องเริ่มคำลวง) ชนิดคำถามแบบทดสอบท้ายบท (`G.Questions.force`)
+- **LEXA Assist** (`js/story/assist.js`): โมดูลที่ถามอะไรสักอย่างมี `assistable(game)` และ `assist(game)` (ตัดคำตอบผิดออก 1 ตัว ไม่เคยตัดตัวผิดตัวสุดท้าย คำตอบของข้อนั้น `assisted: true`) · หน้าต่างบนสุดก่อน แล้วค่อยซอมบี้ในสนาม (`ruledOut` ของ Fifty-Fifty + `_attempt.assisted`) · ปุ่ม H (`G.onKeyDown` ก่อนคีย์ของหน้าต่าง) ปุ่มลอย `#story-assist` คอนโทรลเลอร์ D-pad ขวา (ในหน้าต่าง: Y)
+
+## ข้อควรระวัง (รอบ 11)
+- ของที่วางตอนเข้าฉาก (props ของฉาก) ไม่ถูกรวม mesh กับแผนที่: พร็อพหลายกล่องต้องรวมเป็น mesh เดียวต่อวัสดุ (`merged()` ใน `voxelprops.js`) ไม่งั้นกล่องละ draw call
+- จุดใช้ของที่ใส่ใน beat แรกหายเมื่อเล่นต่อจากจุดเซฟกลางฉาก: ของที่ต้องหาได้เสมอใช้ `finds`
+- action `spawn` ที่ต้องได้จำนวนเป๊ะ (คัตซีน ฉากที่นับตัว) ใส่ `exact: true`
+- คำถามแบบใหม่ที่มีตัวเลือก: ให้โมดูลมี `assistable` / `assist` และส่ง `assisted` ไปกับ `G.Learning.answerWord` ไม่งั้น LEXA Assist ไม่เห็นคำถามนั้น
+- อย่าใช้ perl แทนข้อความที่มีอักขระนอก ASCII ในส่วนแทนที่ (ข้อความทั้งไฟล์จะกลายเป็นอักษรเพี้ยน): ใช้ Edit หรือไบต์ \xNN
+- ปุ่มใหม่ของ Story Mode ใส่ใน `STORY_KEYS` ทั้งใน `settings.js` (แสดงเฉพาะตอน Story Mode เปิด) และ `gametips.js` (จองปุ่มเฉพาะตอนเล่นบท: H และ N ของคำแนะนำในแคมเปญยังใช้ได้)

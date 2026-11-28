@@ -44,9 +44,9 @@ window.G = window.G || {};
     { id: "about", icon: "ℹ️", art: "school-card" },
   ];
   const ACTIONS = ["forward", "back", "left", "right", "sprint", "jump", "reload", "inspect", "interact", "melee", "quickMelee", "slot2", "slot3", "slot4", "slot5", "slot6", "slot7",
-    "ability1", "ability2", "ability3", "ability4", "replay", "thaiHint", "pause", "report", "phone", "flashlight"];
+    "ability1", "ability2", "ability3", "ability4", "replay", "thaiHint", "pause", "report", "phone", "flashlight", "assist"];
   // (story series, round 2) a chapter's phone and torch: listed while Story Mode is there
-  const STORY_KEYS = ["phone", "flashlight"];
+  const STORY_KEYS = ["phone", "flashlight", "assist"];
   const actions = () => ACTIONS.filter((a) => !STORY_KEYS.includes(a) || !!(G.Story && G.Story.on()));
   // (round 3) a language's name in itself: G.Lang.NAMES (js/wordbank.js)
 
@@ -155,7 +155,10 @@ window.G = window.G || {};
         + row({ id: "set-explaindetail", name: T("settings.explainDetail"), ctl: seg("set-explaindetail", s.explainDetail || "short", [["short", T("settings.explainShort")], ["full", T("settings.explainFull")]]), desc: T("settings.explainDetailDesc") })
         + row({ id: "set-autocontinue", name: T("settings.autoContinue"), ctl: seg("set-autocontinue", s.autoContinue == null ? 2 : s.autoContinue, [[0, T("settings.autoContinueOff")], [2, T("settings.secondsShort", { n: 2 })], [4, T("settings.secondsShort", { n: 4 })]]), desc: T("settings.autoContinueDesc") })
         + row({ id: "set-explaincards", name: T("settings.explainCards"), ctl: toggle("set-explaincards", s.explainCards !== false), desc: T("settings.explainCardsDesc") })
-        + row({ id: "btn-settings-customvocab", name: T("settings.customVocab", { n: G.CustomVocab.count() }), ctl: button("btn-settings-customvocab", T("settings.customVocabBtn")), desc: T("settings.customVocabDesc") });
+        + row({ id: "btn-settings-customvocab", name: T("settings.customVocab", { n: G.CustomVocab.count() }), ctl: button("btn-settings-customvocab", T("settings.customVocabBtn")), desc: T("settings.customVocabDesc") })
+        // (story series, round 11) Story Mode's two difficulty axes (js/story/difficulty.js); there while Story Mode is
+        + row({ id: "set-storycombat", name: T("story.diff.combatSet"), ctl: seg("set-storycombat", G.StoryDiff ? G.StoryDiff.combat() : (s.storyCombat || "normal"), ["story", "normal", "hard"].map((v) => [v, T("story.diff.combat." + v)])), desc: T("story.diff.combatSetDesc"), hidden: !(G.Story && G.Story.on()) })
+        + row({ id: "set-storylang", name: T("story.diff.langSet"), ctl: seg("set-storylang", G.StoryDiff ? G.StoryDiff.lang() : (s.storyLang || "ielts55"), ["beginner", "ielts55", "ielts7"].map((v) => [v, T("story.diff.lang." + v)])), desc: T("story.diff.langSetDesc"), hidden: !(G.Story && G.Story.on()) });
     },
     // (round 3, H1) the three languages, each of the four named in its own
     // language: the menus' (any time), the words learnt and their meanings
@@ -326,6 +329,8 @@ window.G = window.G || {};
         "set-strictacc": (v) => { s.strictAccents = v; },
         "set-storysubs": (v) => { if (G.StoryDialogue) G.StoryDialogue.setLevel(v); else s.storySubs = v; },
         "set-storyscramble": (v) => { s.storyScramble = v; },
+        "set-storycombat": (v) => { if (G.StoryDiff) G.StoryDiff.set("combat", v); else s.storyCombat = v; },     // (story series, round 11)
+        "set-storylang": (v) => { if (G.StoryDiff) G.StoryDiff.set("lang", v); else s.storyLang = v; },
         // (visual series, round 1, E4) seen at once, in a run or behind the menu
         "set-brightness": (v) => { s.brightness = v; s.brightnessSet = true; if (G.Visuals && G.Visuals.ready) G.Visuals.applyGrade(G.Visuals.theme); return pct(v); },
         "set-visboost": (v) => { s.visibilityBoost = v; if (G.Visuals && G.Visuals.ready) G.Visuals.applyGrade(G.Visuals.theme); },

@@ -742,6 +742,34 @@ G.CONFIG = {
       podLift: 0.8, podWarn: 1.2, podFly: 0.5, podR: 2.4, podDamage: 0.3, podPush: 1.6,
       megaWind: 1.0, megaRange: 15, megaHalf: 0.55, megaPush: 3.5, megaDamage: 0.08, scrambleSec: 2,
       screamers: 2, faster: 0.75, phases: [0.5, 0.25], phaseSec: 2.2 },
+    // (round 11) the two difficulty axes, picked apart (decision D7: Story Mode's own; js/story/difficulty.js):
+    //   combat  dmg: the damage the player takes x · count: zombies in a scene's group x (at least one, never more
+    //           standing than the group's `max`) · ammo: rounds found and given x
+    //   lang    byBox: the clue a zombie's word is asked with, by its box (New, 1-5, Mastered: one of the list, the same
+    //           all day for that word) -- thai (its meaning), definition (English), cloze (a sentence); lookFrom: a
+    //           look-alike among the answers from this box (99: never); subs: the subtitles set when it is picked;
+    //           test: the final test's kinds of question (js/questions.js; none: by the word's box)
+    //   aliveCap: the zombies standing at once that the axis's extra ones never take a scene past (draw calls on Low: 1-3's third
+    //   wave on Hard, 16 standing, 141 -- capped at 14); a group always brings the count written in it
+    difficulty: {
+      aliveCap: 14,
+      combat: {
+        story: { dmg: 0.5, count: 0.75, ammo: 1.5 },
+        normal: { dmg: 1, count: 1, ammo: 1 },
+        hard: { dmg: 1.35, count: 1.25, ammo: 0.7 },
+      },
+      lang: {
+        beginner: { byBox: [["thai"], ["thai"], ["thai"], ["thai"], ["thai"], ["thai"], ["thai"]], lookFrom: 99, subs: "full", test: ["th2en", "en2th"] },
+        ielts55: { byBox: [["thai"], ["thai"], ["thai", "definition"], ["definition", "cloze"], ["definition", "cloze"], ["cloze", "definition"], ["cloze", "definition"]], lookFrom: 2, subs: "key", test: null },
+        ielts7: { byBox: [["definition"], ["definition"], ["definition", "cloze"], ["cloze", "definition"], ["cloze"], ["cloze"], ["cloze"]], lookFrom: 0, subs: "en", test: ["def2word", "cloze", "colloc", "paraphrase"] },
+      },
+    },
+    // (round 11) LEXA Assist (decision D6, js/story/assist.js): a press takes one wrong answer away -- never the last
+    // `keep` wrong ones; the answer to that question moves no box (js/srs.js: assisted) and the play-through loses the
+    // chapter's No Shortcuts. sysSec: the glasses' line about it
+    assist: { keep: 1, sysSec: 3.4 },
+    // (round 11) the chapter's achievements and rewards (js/story/awards.js): Top of the Class at `topAcc` % right
+    awards: { topAcc: 90 },
   },
   // ---------------- the melee slot (expansion, round 4) ----------------
   // G.MELEE_WEAPONS has each weapon; js/melee.js is the swing.
@@ -906,6 +934,8 @@ G.CONFIG = {
         // letters' brightness), and camouflage (blot: how much darker a blotch is)
         letters: { lum: 1.25, noise: 0.04, rough: 0.75, metal: 0, scratches: 1, scratchLum: 0.06, scratchRough: 0.6, scratchMetal: 0, dust: 0.2, wear: 0.3, edgeLum: 0.05, edgeRough: 0.6, edgeMetal: 0.2, ink: 0.32, inkRough: 0.5 },
         camo: { lum: 1.25, noise: 0.07, rough: 0.66, metal: 0.04, scratches: 2, scratchLum: 0.1, scratchRough: 0.5, scratchMetal: 0.2, dust: 0.3, wear: 0.35, edgeLum: 0.1, edgeRough: 0.45, edgeMetal: 0.4, blot: 0.45 },
+        // (story series, round 11) a pencil's painted wood: its long facets (a darker line, a lit one), a little grain
+        pencil: { lum: 1.25, noise: 0.05, rough: 0.6, metal: 0.02, scratches: 1, scratchLum: 0.08, scratchRough: 0.5, scratchMetal: 0, dust: 0.2, wear: 0.3, edgeLum: 0.08, edgeRough: 0.45, edgeMetal: 0.1, facet: 0.16, shine: 0.07, grain: 0.04 },
       },
       aoReach: 0.004, aoStep: 0.17, aoMin: 0.6,     // where parts meet: darker by aoStep for each part within aoReach
       handReach: 0.055, handShade: 0.8,             // ...and under the hands

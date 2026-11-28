@@ -230,6 +230,17 @@ G.SRS = {
     return { key, from, to, due: s.due, change: to > from ? "up" : "same" };
   },
 
+  // (story series, round 11) G.SRS.meet: a word met outside any question -- a golden word found in a chapter: into the
+  // player's words at box 1, asked from tomorrow as any word is; a word they have already is left as it is.
+  // Returns true when it is new to them.
+  meet(w) {
+    const key = this.key(w);
+    if (!key || this.data().srs[key]) return false;
+    const today = G.Clock.today();
+    this.data().srs[key] = { b: 1, due: today + this.interval(1), last: today, n: 0, lapses: 0 };
+    return true;
+  },
+
   // ---- the words of a pool, sorted into the three kinds of C3 ----
   split(pool, today) {
     today = today == null ? G.Clock.today() : today;

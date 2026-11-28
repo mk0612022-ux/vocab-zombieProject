@@ -145,6 +145,8 @@ G.Story = (function () {
     // (the main button last, as in the game's other windows: Continue, Play again / Start over, or Play)
     // (a completed chapter played again has its checkpoints too: `done` stays, it was finished once)
     const buttons = [{ label: T("dialog.cancel"), cancel: true }];
+    // (round 11) its notebook: what was found, the rewards, the achievements -- back to this window after
+    if (G.StoryNotebook && (c.collectibles || []).length) buttons.push({ label: T("story.open.notebook"), action: () => G.StoryNotebook.open(id, () => open(id)) });
     const resume = !!d.cp;
     const skip = { label: T("story.open.skip"), action: () => start(id, { scene: 1, beat: 0, skip: true }) };
     if (resume) {
@@ -156,7 +158,8 @@ G.Story = (function () {
       buttons.push({ label: T(d.done ? "story.open.again" : "story.open.restart"), primary: true, action: () => restart(id, false) });
     } else buttons.push({ label: T("story.open.play"), primary: true, action: () => start(id, null) });
     const text = resume ? T("story.open.resume", { i: d.cp.scene + 1, n: c.scenes.length, scene: sceneTitle(c, d.cp.scene) }) : T("story.open.text");
-    const body = C().enabled ? "" : `<p class="story-preview">${G.escapeHtml(T("story.preview"))}</p>`;
+    // (round 11: the two difficulty axes, picked apart -- js/story/difficulty.js; in Settings too)
+    const body = (G.StoryDiff ? G.StoryDiff.html() : "") + (C().enabled ? "" : `<p class="story-preview">${G.escapeHtml(T("story.preview"))}</p>`);
     G.Dialog.open({ icon: "📖", title: T("story.chapterN", { n: c.n }) + " · " + T(c.title), text, body, buttons });
   }
   // start over: with a checkpoint to lose, asked first
@@ -170,7 +173,7 @@ G.Story = (function () {
     const d = data(id);
     d.started = true; d.runs = (d.runs || 0) + 1;
     // (from the beginning, or Skip Prologue: a new play-through)
-    if (!from || from.skip) { d.cp = null; d.scene = from && from.skip ? 1 : 0; d.curTime = 0; d.curRight = 0; d.curWrong = 0; d.curWords = {}; }
+    if (!from || from.skip) { d.cp = null; d.scene = from && from.skip ? 1 : 0; d.curTime = 0; d.curRight = 0; d.curWrong = 0; d.curWords = {}; d.curAssist = 0; }
     G.persist();
     pending = { id, from: from || null };
     G.Game.startStory(id);
@@ -209,6 +212,8 @@ G.Story = (function () {
     if (G.StoryPA) G.StoryPA.reset(game);
     if (G.StoryPrincipal) G.StoryPrincipal.reset(game);  // (round 10: the chapter's boss; its end, the summary)
     if (G.StorySummary) G.StorySummary.reset();
+    if (G.StoryAssist) G.StoryAssist.reset();            // (round 11: LEXA Assist; the chapter's awards, its notebook)
+    if (G.StoryAwards) G.StoryAwards.reset();
     // what the checkpoint was carrying (full health: a checkpoint is a fresh start)
     if (from && from.guns) {
       const pl = game.player;
@@ -258,6 +263,8 @@ G.Story = (function () {
     if (G.StoryEscort) G.StoryEscort.update(game, dt);
     if (G.StoryPA) G.StoryPA.update(game, dt);
     if (G.StoryPrincipal) G.StoryPrincipal.update(game, dt);         // (round 10: the chapter's boss)
+    if (G.StoryAssist) G.StoryAssist.update(game, dt);               // (round 11: LEXA Assist's button)
+    if (G.StoryAwards) G.StoryAwards.update(game, run);              // (round 11: an achievement's moment -- a boss down, a scene left)
     if (!run || run.over) return;
     G.StoryScenes.update(game, run, dt);
   }
@@ -372,7 +379,10 @@ G.Story = (function () {
   function collect(game) {
     if (!run) return [];
     const d = data(run.id), list = run.ch.collectibles || [], got = [];
-    list.forEach((c) => { if (c.flag && run.flags.has(c.flag)) { got.push(c.id); if (!d.collected.includes(c.id)) d.collected.push(c.id); } });
+    let fresh = 0;
+    list.forEach((c) => { if (c.flag && run.flags.has(c.flag)) { got.push(c.id); if (!d.collected.includes(c.id)) { d.collected.push(c.id); fresh++; } } });
+    // (round 11: Perfect Attendance, the LexiLens charm -- the moment the last one is found)
+    if (fresh && G.StoryAwards) G.StoryAwards.check("collect");
     return got;
   }
   // (round 10) an answer of the play-through (js/srs.js G.Learning.answerWord): curWords[key] = [the box when first
@@ -448,7 +458,9 @@ G.Story = (function () {
     G.persist(true);
     if (G.Bus) G.Bus.emit("story:done", { ch: id, time: d.curTime, right: d.curRight, wrong: d.curWrong });
     const sum = () => {
-      if (G.StorySummary) G.StorySummary.show(game, { id, ch: c, d, found, test: r.test || null });
+      // (round 11: the achievements of the whole play-through -- after the final test, LEXA Assist in it counted too)
+      const awards = G.StoryAwards ? G.StoryAwards.check("finish") : [];
+      if (G.StorySummary) G.StorySummary.show(game, { id, ch: c, d, found, test: r.test || null, awards });
       else summaryDialog(c, d);
     };
     if (G.StorySummary && c.finalTest !== false) G.StorySummary.test(game, r, (res) => { r.test = res; sum(); });
@@ -491,6 +503,8 @@ G.Story = (function () {
     if (G.StoryPA) G.StoryPA.reset(game);
     if (G.StoryPrincipal) G.StoryPrincipal.reset(game);
     if (G.StorySummary) G.StorySummary.reset();
+    if (G.StoryAssist) G.StoryAssist.reset();
+    if (G.StoryNotebook) G.StoryNotebook.close();
     if (G.ViewModel && G.ViewModel.setVisible) G.ViewModel.setVisible(true);
     document.body.classList.remove("story-hands-free");
   }

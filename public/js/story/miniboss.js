@@ -336,7 +336,7 @@ G.StoryBoss = (function () {
     if (!pl || game.state !== "GAMEPLAY") return 0;
     const ab = G.Abilities ? G.Abilities.damageTakenMult() : 1;
     if (ab <= 0) return 0;                              // (a Dash: nothing lands)
-    let dmg = pl.maxHp * frac * (1 - (pl.armorPct || 0)) * ab;
+    let dmg = pl.maxHp * frac * (1 - (pl.armorPct || 0)) * ab * (G.StoryDiff ? G.StoryDiff.dmgK() : 1);
     if (pl.hp >= pl.maxHp - 0.5) dmg = Math.min(dmg, pl.hp - 1);
     pl.hp -= dmg;
     pl.wasHitThisLevel = true;
@@ -387,6 +387,7 @@ G.StoryBoss = (function () {
         // (thrown along his way and off to the side they were on)
         const side = (pp.x - p.x) * B.dir.z - (pp.z - p.z) * B.dir.x >= 0 ? 1 : -1;
         hurt(game, num(C().dashDamage, 0.22), { x: B.dir.x + B.dir.z * side * 0.6, z: B.dir.z - B.dir.x * side * 0.6 }, num(C().dashPush, 3), num(C().fallSec, 1.3));
+        { const r = run(); if (r) r.flags.add(B.o.id + ":charged"); }      // (round 11: Personal Best wants the fight without this)
         sfx("body_thud", p.clone().setY(p.y + 1));
         if (B) { if (B.lane) { B.lane.hide(); B.lane = null; } to("recover"); }
         return;

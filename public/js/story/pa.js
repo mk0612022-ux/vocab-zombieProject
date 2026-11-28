@@ -38,7 +38,7 @@ G.StoryPA = (function () {
   function add(game, o) {
     if (!o || !o.id) return;
     defs[o.id] = o;
-    state[o.id] = state[o.id] || { gap: 0, wrong: [], tries: [], done: false };
+    state[o.id] = state[o.id] || { gap: 0, wrong: [], tries: [], done: false, out: [], helped: [] };
     G.StoryUse.add(game, { id: "pa:" + o.id, at: o.at, size: o.size || [1.7, 1.3, 0.9], lift: o.lift != null ? o.lift : 0.8,
       prompt: o.prompt || "story.use.pa", sound: "", onUse: () => open(o.id) });
   }
@@ -50,6 +50,8 @@ G.StoryPA = (function () {
     if (p && p[1]) return p[1];
     return (G.StoryQuiz ? G.StoryQuiz.glossOf(practice(w)) : "") || "";
   }
+  // (round 11) a choice no longer there: got wrong, or taken away by LEXA Assist (`out`: not an answer, no mark of one)
+  const off = (s, w) => s.wrong.includes(s.gap + ":" + w) || (s.out || []).includes(s.gap + ":" + w);
   function ensure() {
     if (el) return el;
     el = document.createElement("div");
@@ -102,8 +104,8 @@ G.StoryPA = (function () {
     }
     const g = o.gaps[s.gap];
     const opts = !g || s.done ? "" : `<div class="spa-opts" role="group" aria-label="${esc(T("story.pa.gap", { n: s.gap + 1 }))}">` + g.options.map((w, i) => {
-      const wrong = s.wrong.includes(s.gap + ":" + w);
-      return `<button type="button" class="spa-opt${wrong ? " wrong" : ""}" data-i="${i}" ${wrong ? "disabled" : ""}><span class="spk-n kbd-only">${i + 1}</span><span lang="en">${esc(g.cap ? cap(w) : w)}</span><span class="spk-mark" aria-hidden="true">${wrong ? "✗" : ""}</span></button>`;
+      const wrong = off(s, w), out = wrong && !s.wrong.includes(s.gap + ":" + w);
+      return `<button type="button" class="spa-opt${wrong ? " wrong" : ""}${out ? " out" : ""}" data-i="${i}" ${wrong ? "disabled" : ""}><span class="spk-n kbd-only">${i + 1}</span><span lang="en">${esc(g.cap ? cap(w) : w)}</span><span class="spk-mark" aria-hidden="true">${wrong ? "✗" : ""}</span></button>`;
     }).join("") + `</div>`;
     const kb = G.save.settings.keybinds, key = G.Input.padActive ? "B" : G.keyLabel(kb.interact);
     el.classList.toggle("has-card", !!card);               // (a short screen: her line makes room for the card)
@@ -128,7 +130,7 @@ G.StoryPA = (function () {
     s.tries[i] = true;
     const e = entry(g.right);
     if (!e || !G.Learning || !G.Learning.answerWord) return;
-    G.Learning.answerWord(G.WordBank.pairOf(e), right, { recall: G.Learn.isRecall("cloze", "shoot"), skills: G.Learning.skillsFor("cloze", "shoot") });
+    G.Learning.answerWord(G.WordBank.pairOf(e), right, { recall: G.Learn.isRecall("cloze", "shoot"), assisted: !!(s.helped && s.helped[i]), skills: G.Learning.skillsFor("cloze", "shoot") });
   }
   function choose(i) {
     const o = defs[cur], s = state[cur];
@@ -136,7 +138,7 @@ G.StoryPA = (function () {
     const g = o.gaps[s.gap];
     if (!g) return;
     const w = g.options[i];
-    if (w == null || s.wrong.includes(s.gap + ":" + w)) return;
+    if (w == null || off(s, w)) return;
     const right = w === g.right;
     count(g, s.gap, right);
     if (!right) {
@@ -166,7 +168,7 @@ G.StoryPA = (function () {
     render(`<span class="xc-y">✓ <b lang="en">${esc(w)}</b>${gl ? ` = ${esc(gl)}` : ""}</span>`);
     if (G.Input.mode !== "touch") focusOpt(firstFree());
   }
-  function firstFree() { const o = defs[cur], s = state[cur], g = o && o.gaps[s.gap]; return g ? Math.max(0, g.options.findIndex((w) => !s.wrong.includes(s.gap + ":" + w))) : 0; }
+  function firstFree() { const o = defs[cur], s = state[cur], g = o && o.gaps[s.gap]; return g ? Math.max(0, g.options.findIndex((w) => !off(s, w))) : 0; }
   function focusOpt(i) {
     if (!el) return;
     const bs = Array.from(el.querySelectorAll(".spa-opt"));
@@ -181,7 +183,7 @@ G.StoryPA = (function () {
     const n = g.options.length;
     for (let k = 1; k <= n; k++) {
       const i = (focus + d * k + n * 4) % n;
-      if (!s.wrong.includes(s.gap + ":" + g.options[i])) { focusOpt(i); return; }
+      if (!off(s, g.options[i])) { focusOpt(i); return; }
     }
   }
   function keys(e) {
@@ -267,6 +269,24 @@ G.StoryPA = (function () {
     return s ? { open: cur === id, gap: s.gap, wrong: s.wrong.slice(), done: s.done } : null;
   }
 
-  return { add, open, choose, close, keys, announce, hold, update, reset, info, holds: () => !!cur, gloss,
+  // (round 11) LEXA Assist: a wrong word of the gap being filled taken away -- never the last wrong one
+  const keepN = () => Math.max(1, ((G.CONFIG.story && G.CONFIG.story.assist) || {}).keep || 1);
+  function wrongLeft() {
+    const o = defs[cur], s = state[cur], g = o && s && !s.done ? o.gaps[s.gap] : null;
+    if (!g || !G.Modal.isOpen("story-pa")) return [];
+    return g.options.filter((w) => w !== g.right && !off(s, w));
+  }
+  function assistable() { return wrongLeft().length > keepN(); }
+  function assist() {
+    const w = wrongLeft();
+    if (w.length <= keepN()) return false;
+    const s = state[cur], pick = w[Math.floor(Math.random() * w.length)];
+    (s.out || (s.out = [])).push(s.gap + ":" + pick);
+    (s.helped || (s.helped = []))[s.gap] = true;
+    render(null);
+    if (G.Input.mode !== "touch") setTimeout(() => focusOpt(firstFree()), 0);
+    return true;
+  }
+  return { add, open, choose, close, keys, announce, hold, update, reset, info, holds: () => !!cur, gloss, assistable, assist,
     get held() { return held ? { id: held.id, t: held.t, n: held.n, sec: held.sec, every: held.every, over: held.over, paused: !!held.paused } : null; }, get announced() { return announced; } };
 })();

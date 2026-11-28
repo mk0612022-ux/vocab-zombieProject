@@ -234,7 +234,7 @@ G.UI = {
   bindAchievements() { this.el("btn-achievements-back").onclick = () => this.goToMainMenu(); },
   renderAchievements() {
     const content = this.el("achievements-content");
-    content.innerHTML = G.ACHIEVEMENTS.map((a) => {
+    content.innerHTML = (G.shownAchievements ? G.shownAchievements() : G.ACHIEVEMENTS).map((a) => {          // (story round 11: Story Mode's while it is there)
       const unlocked = !!G.save.achievements[a.id];
       return `<div class="achievement-item ${unlocked ? "" : "locked"}">
         <div class="achievement-icon">${unlocked ? a.icon : "🔒"}</div>

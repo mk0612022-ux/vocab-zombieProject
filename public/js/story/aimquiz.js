@@ -85,6 +85,7 @@ G.StoryQuiz = (function () {
     });
     if (q.around) { q.opts.forEach((o) => o.s.scale.set(1.6, 0.4, 1)); placeAround(game); }
     q.lock = C().settle || 0.35;
+    q.assisted = false;                       // (round 11: LEXA Assist on this question -- its answer moves no box)
     if (G.Audio && G.Audio.ctx && G.Audio.group) G.Audio.group({ cat: "ui", prio: 1, pos: null, dur: 0.5 }, () => G.Audio.tone({ type: "sine", freq: 660, freqEnd: 990, dur: 0.12, gain: 0.03 }));
   }
   function start(game, o) {
@@ -108,7 +109,7 @@ G.StoryQuiz = (function () {
     const cam = game.camera, eye = new THREE.Vector3(), fwd = new THREE.Vector3(), v = new THREE.Vector3();
     cam.getWorldPosition(eye); cam.getWorldDirection(fwd);
     let best = -1, bd = C().aim || 0.2;
-    q.opts.forEach((o, i) => { v.copy(o.s.position).sub(eye).normalize(); const a = Math.acos(Math.max(-1, Math.min(1, v.dot(fwd)))); if (a < bd) { bd = a; best = i; } });
+    q.opts.forEach((o, i) => { if (o.out) return; v.copy(o.s.position).sub(eye).normalize(); const a = Math.acos(Math.max(-1, Math.min(1, v.dot(fwd)))); if (a < bd) { bd = a; best = i; } });
     return best;
   }
   function pressed() {
@@ -131,7 +132,7 @@ G.StoryQuiz = (function () {
     const e = entryOf(it.word);
     if (e && G.Learning) {
       const kind = it.cloze ? "cloze" : "thai";
-      G.Learning.answerWord(G.WordBank.pairOf(e), right, { recall: false, skills: G.Learning.skillsFor ? G.Learning.skillsFor(kind, "shoot") : undefined });
+      G.Learning.answerWord(G.WordBank.pairOf(e), right, { recall: false, assisted: !!q.assisted, skills: G.Learning.skillsFor ? G.Learning.skillsFor(kind, "shoot") : undefined });
     }
     if (G.Audio) G.Audio.sfx(right ? "correct" : "wrong");
     // the card: why
@@ -183,7 +184,7 @@ G.StoryQuiz = (function () {
     if (q.lock > 0) { q.lock -= dt; pressed(); return; }
     const k = aimed(game);
     if (k !== q.hot) {
-      q.opts.forEach((o, i) => { const on = i === k; if (o.hot !== on) { o.hot = on; G.updateWordSprite(o.s, o.w, on ? "#ffe36b" : "#d8f1ff"); o.s.scale.set(on ? 1.42 : 1.25, on ? 0.355 : 0.31, 1); } });
+      q.opts.forEach((o, i) => { const on = i === k; if (o.out) return; if (o.hot !== on) { o.hot = on; G.updateWordSprite(o.s, o.w, on ? "#ffe36b" : "#d8f1ff"); o.s.scale.set(on ? 1.42 : 1.25, on ? 0.355 : 0.31, 1); } });
       q.hot = k;
     }
     if (dot) dot.classList.toggle("on", k >= 0);
@@ -198,6 +199,18 @@ G.StoryQuiz = (function () {
     document.body.classList.remove("story-quiz");
     return last;
   }
+  // (round 11) LEXA Assist: a wrong answer in the air crossed out (grey, never aimed at), never the last wrong one
+  function wrongOpts() { if (!q || q.wait > 0 || !q.items[q.i]) return []; const a = q.items[q.i].answer; return q.opts.filter((o) => o.k !== a && !o.out); }
+  function assistable() { return wrongOpts().length > Math.max(1, (G.CONFIG.story.assist || {}).keep || 1); }
+  function assist() {
+    const w = wrongOpts();
+    if (w.length <= Math.max(1, (G.CONFIG.story.assist || {}).keep || 1)) return false;
+    const o = w[Math.floor(Math.random() * w.length)];
+    o.out = true; o.hot = false;
+    G.updateWordSprite(o.s, "✗ " + o.w, "#6c7078"); o.s.scale.set(q.around ? 1.6 : 1.25, q.around ? 0.4 : 0.31, 1);
+    q.assisted = true; q.hot = -1;
+    return true;
+  }
   // the word box while it runs: the question, and which one it is
   function line() { return q ? question(q.items[Math.min(q.i, q.items.length - 1)]) : null; }
   function label() { return q ? (q.label ? T(q.label) : T("story.quiz.n", { i: Math.min(q.i + 1, q.items.length), n: q.items.length })) : null; }
@@ -208,6 +221,6 @@ G.StoryQuiz = (function () {
     document.body.classList.remove("story-quiz");
   }
 
-  return { start, update, onKey, line, label, reset, glossOf, pairOf,
+  return { start, update, onKey, line, label, reset, glossOf, pairOf, assistable, assist,
     get active() { return !!q; }, get state() { return q; } };
 })();

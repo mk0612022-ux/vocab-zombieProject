@@ -242,7 +242,19 @@ G.StoryScenes = (function () {
     const name = a[0], arg = a[1];
     if (name === "objective") run.objective = arg;
     else if (name === "banner") { if (G.UI.flashPurchaseBanner) G.UI.flashPurchaseBanner(esc(T(arg)), esc(T(run.scene.title))); }   // (its small line: the scene's name)
-    else if (name === "spawn") spawn(game, run, arg || {});
+    // (round 11: a scene's own groups take the combat axis -- more or fewer, never none, never past the group's `max`; `exact`
+    // keeps a count as written. The bosses' own calls keep theirs: js/story/difficulty.js)
+    else if (name === "spawn") {
+      const s = arg || {};
+      let o = s;
+      if (s.count && !s.words && !s.exact && G.StoryDiff) {
+        const n = G.StoryDiff.count(s.count);
+        o = Object.assign({}, s, { count: n });
+        // (more than written: never past the cap standing at once -- the written count always comes)
+        if (n > s.count && !s.max) o.max = Math.max(game.zombies.filter((z) => z.alive).length + s.count, G.StoryDiff.cap());
+      }
+      spawn(game, run, o);
+    }
     else if (name === "flag") run.flags.add(String(arg));
     else if (name === "unflag") run.flags.delete(String(arg));          // (round 5: "reloaded" again from now)
     else if (name === "prologueDone") G.Story.prologueDone();
@@ -349,7 +361,7 @@ G.StoryScenes = (function () {
     // (round 8) a gun -- Sgt. Chai's shotgun: into the hands at once, loaded, `rounds` more with it; one
     // already carried is its rounds
     if (o.gun && G.WEAPON_DEFS[o.gun] && G.Loadout) {
-      const def = G.WEAPON_DEFS[o.gun], more = Math.max(0, o.rounds | 0);
+      const def = G.WEAPON_DEFS[o.gun], more = G.StoryDiff ? G.StoryDiff.ammo(Math.max(0, o.rounds | 0)) : Math.max(0, o.rounds | 0);   // (round 11: the combat axis)
       if (!pl.gunSlots.includes(o.gun)) {
         G.Loadout.add(game, o.gun, { ammo: { mag: def.magSize, reserve: more }, levels: { dmg: 1, rate: 1, mag: 1 } });
         if (game.wsm && game.wsm.requestSwitch) game.wsm.requestSwitch();
@@ -364,7 +376,7 @@ G.StoryScenes = (function () {
       if (G.Audio && G.Audio.sfx) G.Audio.sfx("pickup");
     }
     if (o.ammo) Object.keys(o.ammo).forEach((g) => {
-      const a = pl.ammo[g], n = Math.max(0, o.ammo[g] | 0);
+      const a = pl.ammo[g], n = G.StoryDiff ? G.StoryDiff.ammo(Math.max(0, o.ammo[g] | 0)) : Math.max(0, o.ammo[g] | 0);   // (round 11: the combat axis)
       if (!a || !n) return;
       a.reserve += n;
       if (G.UI.pulseHudStat) G.UI.pulseHudStat("ammo");
@@ -397,6 +409,7 @@ G.StoryScenes = (function () {
     if (G.StoryUse) G.StoryUse.reset(game);
     if (G.StoryQuiz) G.StoryQuiz.reset(game);
     if (G.StoryLock) G.StoryLock.reset(game);           // (round 6: the last scene's letter locks)
+    if (G.StoryAwards) G.StoryAwards.enter(game, run, sc);    // (round 11: its collectibles to find -- whatever beat it starts at)
     if (G.StoryBoss) { G.StoryBoss.reset(game); if (sc.boss) G.StoryBoss.warm(game); }     // (round 8: the last scene's mini-boss, where he fell; this one's shaders)
     if (G.StoryEscort) G.StoryEscort.reset();           // (round 9: who was looked after, the PA's window and its loop)
     if (G.StoryPA) G.StoryPA.reset(game);

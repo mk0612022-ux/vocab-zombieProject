@@ -32,10 +32,12 @@ G.StoryPick = (function () {
   function add(game, o) {
     if (!o || !o.id) return;
     defs[o.id] = o;
-    state[o.id] = state[o.id] || { taken: [], wrong: [], n: 0, done: false };
+    state[o.id] = state[o.id] || { taken: [], wrong: [], n: 0, done: false, out: [] };
     G.StoryUse.add(game, { id: "pick:" + o.id, at: o.at, size: o.size || [1.2, 1.8, 0.6], lift: o.lift != null ? o.lift : 0.95,
       prompt: o.prompt || "story.use.cabinet", sound: "", onUse: () => open(o.id) });
   }
+  // (round 11) a box no longer there to pick: got wrong, or taken away by LEXA Assist (`out`: no mark of a wrong pick)
+  const off = (s, w) => s.wrong.includes(w) || (s.out || []).includes(w);
   function practice(w) { const r = run(); return (r && r.ch && r.ch.practice && r.ch.practice[w]) || null; }
   const gloss = (w) => (G.StoryQuiz ? G.StoryQuiz.glossOf(practice(w)) : "") || "";
 
@@ -63,7 +65,7 @@ G.StoryPick = (function () {
     if (G.Audio && G.Audio.sfx) G.Audio.sfx("click");
     if (G.Input.mode !== "touch") setTimeout(() => focusBox(firstFree()), 0);
   }
-  function firstFree() { const o = defs[cur], s = state[cur]; return Math.max(0, o.items.findIndex((w) => !s.taken.includes(w) && !s.wrong.includes(w))); }
+  function firstFree() { const o = defs[cur], s = state[cur]; return Math.max(0, o.items.findIndex((w) => !s.taken.includes(w) && !off(s, w))); }
   function render(card) {
     const o = defs[cur], s = state[cur], D = G.StoryDialogue, v = G.Story.vars();
     if (!o || !el) return;
@@ -76,7 +78,7 @@ G.StoryPick = (function () {
     }
     const ticks = `<ul class="spk-want">${want.map((w) => `<li class="${s.taken.includes(w) ? "on" : ""}"><span class="spk-tick" aria-hidden="true">${s.taken.includes(w) ? "☑" : "☐"}</span> <span lang="en">${esc(w)}</span></li>`).join("")}</ul>`;
     const boxes = o.items.map((w, i) => {
-      const taken = s.taken.includes(w), wrong = s.wrong.includes(w);
+      const taken = s.taken.includes(w), wrong = off(s, w);
       return `<button type="button" class="spk-box${taken ? " taken" : ""}${wrong ? " wrong" : ""}" data-i="${i}" ${taken || wrong ? "disabled" : ""} aria-label="${esc(w)}">
         <span class="spk-n kbd-only">${i + 1}</span><span class="spk-pack" style="--c:${COLORS[i % COLORS.length]}"></span><span class="spk-label" lang="en">${esc(w.toUpperCase())}</span>
         <span class="spk-mark" aria-hidden="true">${taken ? "✓" : wrong ? "✗" : ""}</span></button>`;
@@ -99,7 +101,7 @@ G.StoryPick = (function () {
     const o = defs[cur], s = state[cur];
     if (!o || !s || s.done) return;
     const w = o.items[i];
-    if (w == null || s.taken.includes(w) || s.wrong.includes(w)) return;
+    if (w == null || s.taken.includes(w) || off(s, w)) return;
     if ((o.want || []).includes(w)) {
       s.taken.push(w);
       flag("picked:" + cur + ":" + w);
@@ -140,7 +142,7 @@ G.StoryPick = (function () {
     const n = o.items.length;
     for (let k = 1; k <= n; k++) {
       const i = (focus + d * k + n * 4) % n, w = o.items[i];
-      if (!s.taken.includes(w) && !s.wrong.includes(w)) { focusBox(i); return; }
+      if (!s.taken.includes(w) && !off(s, w)) { focusBox(i); return; }
     }
   }
   function keys(e) {
@@ -173,5 +175,23 @@ G.StoryPick = (function () {
   }
   function info(id) { const s = state[id]; return s ? { open: cur === id, taken: s.taken.slice(), wrong: s.wrong.slice(), n: s.n, done: s.done } : null; }
 
-  return { add, open, choose, close, reset, info, holds: () => !!cur, keys };
+  // (round 11) LEXA Assist: a box not on the list taken away -- never the last one -- (the chapter's practice words:
+  // nothing to count, but the play-through's No Shortcuts goes with it)
+  const keepN = () => Math.max(1, ((G.CONFIG.story && G.CONFIG.story.assist) || {}).keep || 1);
+  function wrongLeft() {
+    const o = defs[cur], s = state[cur];
+    if (!o || !s || s.done || !G.Modal.isOpen("story-pick")) return [];
+    return o.items.filter((w) => !(o.want || []).includes(w) && !s.taken.includes(w) && !off(s, w));
+  }
+  function assistable() { return wrongLeft().length > keepN(); }
+  function assist() {
+    const w = wrongLeft();
+    if (w.length <= keepN()) return false;
+    const s = state[cur];
+    (s.out || (s.out = [])).push(w[Math.floor(Math.random() * w.length)]);
+    render(null);
+    if (G.Input.mode !== "touch") setTimeout(() => focusBox(firstFree()), 0);
+    return true;
+  }
+  return { add, open, choose, close, reset, info, holds: () => !!cur, keys, assistable, assist };
 })();

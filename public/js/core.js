@@ -64,6 +64,9 @@ G.defaultSave = function () {
       keybinds: G.defaultKeybinds ? G.defaultKeybinds() : {},
       storySubs: "full",          // (story series, round 2) a chapter's subtitles: full | key (its words only) | en (none)
       storyScramble: true,        // (story series, round 10) Principal Somsak's megaphone swaps the labels' letters (Accessibility)
+      // (story series, round 11) the two difficulty axes, Story Mode's own (decision D7: js/story/difficulty.js)
+      storyCombat: "normal",      // story | normal | hard: the damage taken, the zombies, the rounds found
+      storyLang: "ielts55",       // beginner | ielts55 | ielts7: the kinds of question, the look-alikes, the subtitles
       musicVolume: 0.6,
       sfxVolume: 0.8,
       ambientVolume: 0.6,         // category J4
@@ -209,6 +212,8 @@ G.normalizeStory = function (raw) {
       finishedAt: num(c.finishedAt, 0, 1e13), runs: int(c.runs, 0, 1e6),
       // this play-through (from the start or Skip Prologue to the end, over its checkpoints): the summary's figures
       curTime: num(c.curTime, 0, 1e7), curRight: int(c.curRight, 0, 1e7), curWrong: int(c.curWrong, 0, 1e7), curWords: words(c.curWords),
+      // (round 11) LEXA Assist presses in this play-through (No Shortcuts: none) and in all
+      curAssist: int(c.curAssist, 0, 1e6), assists: int(c.assists, 0, 1e7),
     };
   });
   return out;
@@ -235,6 +240,8 @@ G.normalizeSave = function (data) {
   });
   if (![30, 45, 60, 0].includes(s.settings.shopTime)) s.settings.shopTime = def.settings.shopTime;
   if (!["full", "key", "en"].includes(s.settings.storySubs)) s.settings.storySubs = def.settings.storySubs;   // (story series, round 2)
+  if (!["story", "normal", "hard"].includes(s.settings.storyCombat)) s.settings.storyCombat = def.settings.storyCombat;   // (story series, round 11)
+  if (!["beginner", "ielts55", "ielts7"].includes(s.settings.storyLang)) s.settings.storyLang = def.settings.storyLang;
   s.leaderboards = Object.assign({}, def.leaderboards, data.leaderboards || {});
   if (!Array.isArray(s.unlockedLevels)) s.unlockedLevels = [1];
   s.unlockedLevels = s.unlockedLevels.filter((n) => Number.isInteger(n) && n >= 1 && n <= 3);
@@ -557,6 +564,7 @@ G.defaultKeybinds = function () {
     pause: "Escape",
     report: "F8",                              // (expansion, round 2) the bug report: a key nothing types and no browser takes
     phone: "KeyT", flashlight: "KeyL",         // (story series, round 2) a chapter's phone and its torch (decision D5: Tab and F are taken)
+    assist: "KeyH",                            // (story series, round 11) LEXA Assist: one wrong answer taken away (decision D6)
   };
 };
 

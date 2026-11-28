@@ -156,7 +156,7 @@ G.Round39Test = (function () {
         ok("C chapter 2: locked, coming soon", G.Lobby.locked(G.Lobby.MODES.find((m) => m.id === "story2")) && S.status("ch2") === T("story.status.soon"));
         S.open("ch1"); await wait(30);
         const btns = Array.from(document.querySelectorAll("#dialog-btns button")).map((b) => b.textContent);
-        ok("C a new chapter's window: Cancel and Play", G.Dialog.isOpen() && btns.length === 2 && btns[1].indexOf(T("story.open.play")) === 0, btns.join(" | "));
+        ok("C a new chapter's window: Cancel, Notebook (round 11), Play", G.Dialog.isOpen() && btns.length === 3 && btns[1].indexOf(T("story.open.notebook")) === 0 && btns[2].indexOf(T("story.open.play")) === 0, btns.join(" | "));
         key("Escape");
         ok("C ...Esc closes it, nothing started", !G.Dialog.isOpen() && g.state === "MENU");
         S.open("ch2");
@@ -249,12 +249,12 @@ G.Round39Test = (function () {
         d.prologueDone = true;   // (as if the prologue had been played: D now starts at scene 2)
         S.open("ch1"); await wait(30);
         let btns = Array.from(document.querySelectorAll("#dialog-btns button")).map((b) => b.textContent);
-        ok("F a chapter left at a checkpoint: Cancel, Start over, Skip Prologue, Continue", btns.length === 4 && btns[3].indexOf(T("story.open.continue", { scene: T("story.ch1.s2") })) === 0, btns.join(" | "));
-        g.update = real; G.Dialog.choose(3); g.update = () => {}; G.Modal.reset(); g.paused = false; g.state = "GAMEPLAY"; step(2);
+        ok("F a chapter left at a checkpoint: Cancel, Notebook (round 11), Start over, Skip Prologue, Continue", btns.length === 5 && btns[4].indexOf(T("story.open.continue", { scene: T("story.ch1.s2") })) === 0, btns.join(" | "));
+        g.update = real; G.Dialog.choose(4); g.update = () => {}; G.Modal.reset(); g.paused = false; g.state = "GAMEPLAY"; step(2);
         ok("F Continue: scene 3 at its start, the ammo as it was kept, the flags", S.run.sceneI === 2 && g.player.ammo.pistol.mag === 5 && g.player.ammo.pistol.reserve === 30 && S.run.flags.has("x1"));
         g.quitToMainMenu(); G.Modal.reset();
         S.open("ch1"); await wait(20);
-        G.Dialog.choose(1); await wait(20);
+        G.Dialog.choose(G.Dialog._o.buttons.findIndex((b) => b.label === T("story.open.restart"))); await wait(20);
         ok("F Start over: asked first (the checkpoint would be lost)", G.Dialog.isOpen() && $("dialog-text").textContent === T("story.restart.text"));
         g.update = real; G.Dialog.choose(G.Dialog._o.buttons.findIndex((b) => b.primary)); g.update = () => {}; G.Modal.reset(); g.paused = false; g.state = "GAMEPLAY"; step(2);
         ok("F ...yes: the prologue again, no checkpoint, a new play-through", S.run.sceneI === 0 && !G.save.story.ch.ch1.cp && G.save.story.ch.ch1.curRight === 0);
@@ -289,9 +289,9 @@ G.Round39Test = (function () {
         ok("G ...back in the menus: Savings shown again", getComputedStyle($("hud-savings")).display !== "none" && !document.body.classList.contains("story-run"));
         S.open("ch1"); await wait(20);
         const ob = G.Dialog._o ? G.Dialog._o.buttons : [];
-        ok("G a completed chapter's window: Cancel, Skip Prologue, Play again (the main button last)", ob.length === 3 && ob[1].label === T("story.open.skip") && ob[2].label === T("story.open.again") && ob[2].primary, ob.map((b) => b.label).join(" | "));
+        ok("G a completed chapter's window: Cancel, Notebook, Skip Prologue, Play again (the main button last)", ob.length === 4 && ob[1].label === T("story.open.notebook") && ob[2].label === T("story.open.skip") && ob[3].label === T("story.open.again") && ob[3].primary, ob.map((b) => b.label).join(" | "));
         // played again: its own checkpoints, Continue, the pause menu's retry from there; still completed once
-        g.update = real; G.Dialog.choose(2); g.update = () => {}; G.Modal.reset(); g.paused = false; g.state = "GAMEPLAY"; step(2);
+        g.update = real; G.Dialog.choose(3); g.update = () => {}; G.Modal.reset(); g.paused = false; g.state = "GAMEPLAY"; step(2);
         ok("G Play again: the prologue, a new play-through", S.run && S.run.sceneI === 0 && !G.save.story.ch.ch1.cp && G.save.story.ch.ch1.curTime < 1);
         // (that play-through's checkpoints, tried from Skip Prologue: the prologue's own run is suite 40's)
         g.update = real; g.quitToMainMenu(); g.update = () => {}; G.Modal.reset();
@@ -305,7 +305,7 @@ G.Round39Test = (function () {
         g.quitToMainMenu(); G.Modal.reset();
         S.open("ch1"); await wait(20);
         const rb = G.Dialog._o ? G.Dialog._o.buttons : [];
-        ok("G ...its window offers Continue (last, the main button)", rb.length === 4 && rb[3].primary && rb[3].label === T("story.open.continue", { scene: T("story.ch1.s2") }), rb.map((b) => b.label).join(" | "));
+        ok("G ...its window offers Continue (last, the main button; the Notebook there too)", rb.length === 5 && rb[4].primary && rb[4].label === T("story.open.continue", { scene: T("story.ch1.s2") }), rb.map((b) => b.label).join(" | "));
         G.Dialog.close();
         await yield0();
       }

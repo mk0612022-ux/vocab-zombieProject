@@ -52,16 +52,40 @@ G.STORY_CHAPTERS.ch1 = {
   // (round 10) the design's fourteen collectibles, in its three kinds -- each found by its flag "found:<id>" (kept in
   // the chapter's save: G.Story.collect); the ones round 11 places are listed already. `extra`: a reward, not one of
   // the fourteen (the principal's whistle)
+  // (round 11: `where`, the scene it is in -- the notebook's hint for one not found; `read`, its card again there)
   collectibles: [
-    { id: "flyer", kind: "evidence", icon: "📰", flag: "found:flyer" }, { id: "tablet", kind: "evidence", icon: "📱", flag: "found:tablet" },
-    { id: "logbook", kind: "evidence", icon: "📔", flag: "found:logbook" }, { id: "contract", kind: "evidence", icon: "📄", flag: "found:contract" },
-    { id: "email", kind: "evidence", icon: "📧", flag: "found:email" },
-    { id: "note", kind: "memory", icon: "📝", flag: "found:note" }, { id: "photo", kind: "memory", icon: "🖼️", flag: "found:photo" },
-    { id: "notebook", kind: "memory", icon: "📓", flag: "found:notebook" }, { id: "stopwatch", kind: "memory", icon: "⏱️", flag: "found:stopwatch" },
-    { id: "badge", kind: "memory", icon: "🎖️", flag: "found:badge" },
-    { id: "shortcut", kind: "golden", icon: "✨", flag: "found:shortcut" }, { id: "fluent", kind: "golden", icon: "✨", flag: "found:fluent" },
-    { id: "integrity", kind: "golden", icon: "✨", flag: "found:integrity" }, { id: "perseverance", kind: "golden", icon: "✨", flag: "found:perseverance" },
-    { id: "whistle", kind: "reward", icon: "📯", flag: "found:whistle", extra: true },
+    { id: "flyer", kind: "evidence", icon: "📰", flag: "found:flyer", where: "s0", read: { title: "story.card.flyerTitle", lines: ["story.ch1.flyer"] } },
+    { id: "tablet", kind: "evidence", icon: "📱", flag: "found:tablet", where: "s1", read: { title: "story.card.tabletTitle", lines: ["story.ch1.tablet"] } },
+    { id: "logbook", kind: "evidence", icon: "📔", flag: "found:logbook", where: "s4", read: { title: "story.card.logbookTitle", lines: ["story.ch1.logbook"] } },
+    { id: "contract", kind: "evidence", icon: "📄", flag: "found:contract", where: "s6", read: { title: "story.card.contractTitle", lines: ["story.ch1.contract1", "story.ch1.contract2"] } },
+    { id: "email", kind: "evidence", icon: "📧", flag: "found:email", where: "s7", read: { title: "story.card.emailTitle", lines: ["story.ch1.email0", "story.ch1.email1", "story.ch1.email2", "story.ch1.email3", "story.ch1.email4"] } },
+    { id: "note", kind: "memory", icon: "📝", flag: "found:note", where: "s1", read: { title: "story.card.noteTitle", lines: ["story.ch1.note.beam"] } },
+    { id: "photo", kind: "memory", icon: "🖼️", flag: "found:photo", where: "s1", read: { title: "story.card.photoTitle", lines: ["story.ch1.photo"] } },
+    { id: "notebook", kind: "memory", icon: "📓", flag: "found:notebook", where: "s3", read: { title: "story.card.notebookTitle", lines: ["story.ch1.notebook1", "story.ch1.notebook2"] } },
+    { id: "stopwatch", kind: "memory", icon: "⏱️", flag: "found:stopwatch", where: "s5", read: { title: "story.card.watchTitle", lines: ["story.ch1.watch"] } },
+    { id: "badge", kind: "memory", icon: "🎖️", flag: "found:badge", where: "s8", read: { title: "story.card.badgeTitle", lines: ["story.ch1.badge"] } },
+    { id: "shortcut", kind: "golden", icon: "✨", flag: "found:shortcut", where: "s1", golden: "shortcut", read: { title: "story.card.goldenTitle", lines: ["story.ch1.gold.shortcut"] } },
+    { id: "fluent", kind: "golden", icon: "✨", flag: "found:fluent", where: "s2", golden: "fluent", read: { title: "story.card.goldenTitle", lines: ["story.ch1.gold.fluent"] } },
+    { id: "integrity", kind: "golden", icon: "✨", flag: "found:integrity", where: "s3", golden: "integrity", read: { title: "story.card.goldenTitle", lines: ["story.ch1.gold.integrity"] } },
+    { id: "perseverance", kind: "golden", icon: "✨", flag: "found:perseverance", where: "s6", golden: "perseverance", read: { title: "story.card.goldenTitle", lines: ["story.ch1.gold.perseverance"] } },
+    { id: "whistle", kind: "reward", icon: "📯", flag: "found:whistle", extra: true, where: "s7", read: { title: "story.card.whistleTitle", lines: ["story.ch1.whistle"] } },
+  ],
+  // (round 11) the design's six achievements: when each is looked at and what it needs (js/story/awards.js) -- each one
+  // of the game's achievements too ("story_ch1_<id>", js/systems.js), with its name and line in the strings
+  achievements: [
+    { id: "no_shortcuts", icon: "🎯", at: "finish", rule: "noAssist" },                     // the chapter without LEXA Assist
+    { id: "word_family", icon: "🧬", at: "flag:boss:somsak", rule: { not: "somsak:miss" } }, // the principal's shield, no wrong plate
+    { id: "personal_best", icon: "⏱️", at: "flag:boss:ek", rule: { not: "ek:charged" } },   // Coach Ek, his charge never landing
+    { id: "teachers_pet", icon: "🍎", at: "leave:s6", rule: { not: "fell:min" } },           // Kru Min never down in 1-6
+    { id: "perfect_attendance", icon: "🎒", at: "collect", rule: "allItems" },               // the fourteen found
+    { id: "top_class", icon: "🏅", at: "finish", rule: "accuracy" },                         // 90% right or more
+  ],
+  // (round 11) its rewards: the chapter finished, the pistol skin; the fourteen found, the LexiLens charm (js/data/
+  // attachments.js G.ATTACH_UNLOCKS); the principal's whistle, his own (not one of the fourteen)
+  rewards: [
+    { id: "examDay", icon: "✏️", unlock: "skin:examDay" },
+    { id: "lexicharm", icon: "🕶️", unlock: "lexicharm" },
+    { id: "whistle", icon: "📯", item: "whistle" },
   ],
   practice: CH1_PRACTICE,                 // (round 5: the prologue's words the bank does not have -- above)
   // ---------------- places on the chapter's map (round 4) ----------------
@@ -192,7 +216,11 @@ G.STORY_CHAPTERS.ch1 = {
     { id: "prologue", title: "story.ch1.s0", objective: "story.ch1.obj.wake", prologue: true, noDeath: true, armed: false,
       start: { x: 29.5, y: 0, z: 56.5, yaw: 0 }, clock: "07:10", hud: "none", lens: false, light: "morning",
       doors: { DR305: true, DR305F: false },
+      // (round 11) the LEXA flyer: on the entrance hall's floor, the first place the player walks by themselves (the gate
+      // is walked through in the opening's cutscene)
+      finds: [{ id: "flyer", at: { x: 5.6, y: 0, z: 7.6 }, size: [0.6, 0.4, 0.6], lift: 0.25, prompt: "story.use.flyer", card: { icon: "📰", title: "story.card.flyerTitle", lines: ["story.ch1.flyer"] } }],
       props: [
+        { id: "flyerPaper", kind: "flyer", at: { x: 5.6, y: 0, z: 7.6 }, yaw: 0.35 },                                      // (round 11)
         { id: "car", kind: "policeCar", at: { x: 13, y: 0, z: 16 }, yaw: Math.PI / 2 },
         { id: "lockers", kind: "locker", at: { x: -1.5, y: 8, z: 1.75 }, yaw: Math.PI, o: { n: 2 } },          // (Sgt. Chai leans on them, part 6)
       ],
@@ -303,7 +331,15 @@ G.STORY_CHAPTERS.ch1 = {
       doors: { STAIRM3: false, STAIRE3: false, STAIRB3: false, DR305: false, DR305F: false, DR301: false, DR302: true, DR303: false, DR304: false,
         DR306: false, DR307: true, DR308: false, DR309: false, DR310: false, DJANITOR: true, DSTORE3: false, DWC3: true, DSTORE3S: false,
         DR311: false, DR312: false, DWC3W: false, DR313: false },
+      // (round 11) the invigilator's tablet, dropped in the corridor outside 305; and the toilets' mirror (the west wall: the
+      // south one has the window), its golden word
+      finds: [
+        { id: "tablet", at: { x: -3.6, y: 8, z: -1.6 }, size: [0.6, 0.4, 0.6], lift: 0.25, prompt: "story.use.tablet", card: { icon: "📱", title: "story.card.tabletTitle", lines: ["story.ch1.tablet"] } },
+        { id: "shortcut", golden: "shortcut", at: { x: 9.35, y: 8, z: 6.6 }, size: [0.5, 0.9, 1.6], lift: 1.55, card: { lines: ["story.ch1.gold.shortcut"] } },
+      ],
       props: [
+        { id: "tabletDropped", kind: "tablet", at: { x: -3.6, y: 8, z: -1.6 }, yaw: 0.5 },                                // (round 11)
+        { id: "mirror", kind: "wallSign", at: { x: 9.06, y: 8, z: 6.6 }, yaw: Math.PI / 2, o: { keys: ["story.sign.mirror1", "story.sign.mirror2"], w: 1.7, h: 1.55, bg: 0xb4c4cc, fg: 0x9b1414 } },
         // (the prologue's corridor, as it was left: the lockers Sgt. Chai leans on, the exam papers)
         { id: "lockers", kind: "locker", at: { x: -1.5, y: 8, z: 1.75 }, yaw: Math.PI, o: { n: 2 } },
         { id: "pp1", kind: "papers", at: { x: -3.2, y: 8, z: 0.2 } }, { id: "pp2", kind: "papers", at: { x: 0.4, y: 8, z: -0.9 }, yaw: 1.2 },
@@ -376,7 +412,10 @@ G.STORY_CHAPTERS.ch1 = {
         DR202: false, DR204: false, DR206: false, DR207: false, DLAB: false, DLIBRARY: false, LIBBACK: false, DPE: false, DSTOREW: false, DWC2: false, DNURSE: false },
       // (round 7) inside the library: the shelf against the front door (its barricade), the one by the
       // back door -- the two that 1-3 pushes (the map's own wall shelves stop short of them)
+      // (round 11) the language lab's poster -- LEXA's promise -- and its golden word
+      finds: [{ id: "fluent", golden: "fluent", at: { x: 20.5, y: 4, z: 8.6 }, size: [1.4, 1.0, 0.5], lift: 1.7, card: { lines: ["story.ch1.gold.fluent"] } }],
       props: [
+        { id: "labPoster", kind: "wallSign", at: { x: 20.5, y: 4, z: 8.92 }, yaw: Math.PI, o: { keys: ["story.sign.lab1", "story.sign.lab2"], w: 1.5, h: 1.7, bg: 0x1a5aa8, fg: 0xffffff } },   // (round 11)
         { id: "frontShelf", kind: "bookshelf", o: { w: 1 }, at: { x: -25.5, y: 4, z: 3.25 }, yaw: 0 },
         { id: "backShelf", kind: "bookshelf", o: { w: 1 }, at: { x: -38.75, y: 4, z: 7.5 }, yaw: Math.PI / 2 },
       ],
@@ -435,7 +474,11 @@ G.STORY_CHAPTERS.ch1 = {
         { id: "front", kind: "bookshelf", o: { w: 1 }, from: { x: -27.7, y: 4, z: 4.4, yaw: 0.4 }, to: { x: -25.5, z: 3.25, yaw: 0 }, start: 1,
           need: { flag: "x:barricade" }, help: "tonkla", helpAt: { x: -28.5, z: 5.2 } },
       ],
+      // (round 11) the library's board of exam rules on the east wall (south of the librarian's desk: the west wall has the
+      // back door the shelf is pushed across), its golden word
+      finds: [{ id: "integrity", golden: "integrity", at: { x: -24.35, y: 4, z: 8.0 }, size: [0.5, 1.0, 1.4], lift: 1.6, card: { lines: ["story.ch1.gold.integrity"] } }],
       props: [
+        { id: "rulesBoard", kind: "wallSign", at: { x: -24.06, y: 4, z: 8.0 }, yaw: -Math.PI / 2, o: { keys: ["story.sign.rules1", "story.sign.rules2", "story.sign.rules3"], w: 1.5, h: 1.6, bg: 0x2f5a3a, fg: 0xf4f0d8 } },   // (round 11)
         // Beam's notebook, on the reading table he always sat at
         { id: "notebook", kind: "papers", at: { x: -27.4, y: 4.77, z: 6.4 }, yaw: 0.3 },
       ],
@@ -695,7 +738,11 @@ G.STORY_CHAPTERS.ch1 = {
     { id: "s6", title: "story.ch1.s6", objective: "story.ch1.s6.obj0", start: { x: -34.6, y: 4, z: 4.4, yaw: Math.PI / 2 }, clock: "17:00", light: "golden",
       doors: { LIBBACK: true, DLIBRARY: false, STAIRB2: true, STAIRB1: true, KITCHENB: false, ENTRANCE: false, DPE: false, DSTOREW: false, DWC2: false, DNURSE: false, STAIRM2: false, DPR: false, DADMIN: false, PRADMIN: true },
       shriek: { at: ["corr1West", "corr1East"], count: 2, kinds: ["normal", "fast"], max: 8 },
+      // (round 11) the trophy cabinet in the corridor by the office, its plaque's golden word
+      finds: [{ id: "perseverance", golden: "perseverance", at: { x: -4.5, y: 0, z: -2.45 }, size: [1.4, 1.2, 0.6], lift: 1.3, sparkY: 0.75, card: { lines: ["story.ch1.gold.perseverance"] } }],
       props: [
+        { id: "trophyCase", kind: "trophyCase", at: { x: -4.5, y: 0, z: -2.76 }, yaw: 0 },                                // (round 11)
+        { id: "trophyPlaque", kind: "wallSign", at: { x: -4.5, y: 0, z: -2.94 }, yaw: 0, o: { keys: ["story.sign.trophy"], w: 1.3, h: 2.2, bg: 0x3a2a14, fg: 0xffd86b } },
         // in the library, as 1-5 left it
         { id: "frontShelf", kind: "bookshelf", o: { w: 1 }, at: { x: -25.5, y: 4, z: 3.25 }, yaw: 0 },
         { id: "backShelf", kind: "bookshelf", o: { w: 1 }, at: { x: -38.75, y: 4, z: 7.5 }, yaw: Math.PI / 2 },

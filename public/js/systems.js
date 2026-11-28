@@ -203,7 +203,17 @@ G.ACHIEVEMENTS = [
   { id: "review_streak7", icon: "🔥" },
   { id: "perfect_dictation", icon: "🎧" },
   { id: "spelling_bee", icon: "🐝" },
+  // (story series, round 11) Story Mode's: a chapter's six (js/data/story/ch1.js achievements, js/story/awards.js) --
+  // listed while Story Mode is there (`story`: its chapter)
+  { id: "story_ch1_no_shortcuts", icon: "🎯", story: "ch1" },
+  { id: "story_ch1_word_family", icon: "🧬", story: "ch1" },
+  { id: "story_ch1_personal_best", icon: "⏱️", story: "ch1" },
+  { id: "story_ch1_teachers_pet", icon: "🍎", story: "ch1" },
+  { id: "story_ch1_perfect_attendance", icon: "🎒", story: "ch1" },
+  { id: "story_ch1_top_class", icon: "🏅", story: "ch1" },
 ];
+// (story series, round 11) the achievements shown: Story Mode's only while it is there
+G.shownAchievements = () => G.ACHIEVEMENTS.filter((a) => !a.story || !!(G.Story && G.Story.on()));
 
 G.unlockAchievement = function (id) {
   if (G.save.achievements[id]) return false;

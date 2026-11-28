@@ -49,8 +49,10 @@ G.ATTACHMENTS = {
   vgrip: { slot: "grip", recoilV: 0.85, recoilH: 0.85, ads: 1.08, model: { kind: "vgrip", h: 0.095 } },
   agrip: { slot: "grip", ads: 0.88, recoilV: 1.05, model: { kind: "agrip", h: 0.06 } },
   laser: { slot: "grip", hip: 0.75, laser: true, model: { kind: "laser" } },
+  // ---- (story series, round 11) a charm: looks only, nothing it does (decision D9) ----
+  lexicharm: { slot: "charm", model: { kind: "charm" } },
 };
-G.ATTACH_SLOTS = ["optic", "muzzle", "mag", "grip"];
+G.ATTACH_SLOTS = ["optic", "muzzle", "mag", "grip", "charm"];
 
 G.ATTACH_FAMILIES = {
   pistol: { optic: ["reddot"], muzzle: ["suppressor", "compensator"], mag: ["extended", "fastmag"], grip: ["laser"] },
@@ -62,6 +64,8 @@ G.ATTACH_FAMILIES = {
   sniper_bolt: { optic: ["x4", "x8"], muzzle: ["suppressor", "brake"], mag: ["extended", "fastmag"], grip: ["laser"] },
   special: { optic: ["reddot", "holo"], muzzle: [], mag: ["extended"], grip: ["laser"] },
 };
+// (story series, round 11) every gun takes a charm
+Object.keys(G.ATTACH_FAMILIES).forEach((f) => { G.ATTACH_FAMILIES[f].charm = ["lexicharm"]; });
 
 // the eight base sets: the palettes measured from the clips (js/gunref.js)
 // -- black and steel, wood and steel, black and FDE, silver and black, olive
@@ -85,6 +89,11 @@ G.GUN_SKINS = {
   level2: { colors: { main: 0xdfe6e6, lit: 0xf3f7f7, dark: 0xb5c2c2, deep: 0x1a1f1f, alt: 0x2f8a83, altLit: 0x49a8a0, altMid: 0x2a7770, altDark: 0x15433f, metal: 0x5f6b6b, edge: 0xffffff, glint: 0xffffff }, paint: true },
   level3: { colors: { main: 0x4b4d43, lit: 0x6b6d61, dark: 0x33352d, deep: 0x15160f, alt: 0x5a5a4a, altLit: 0x777763, altMid: 0x4a4a3c, altDark: 0x2a2a20, metal: 0x3a3c36, edge: 0x9a9c8a, glint: 0xd6d6c4 }, pattern: "camo", on: ["main", "lit", "dark", "alt"] },
 };
+// (story series, round 11) Story Mode Chapter 1 finished: Exam Day -- a yellow pencil, a pistol's only (`only`: the
+// families it is made for, js/attachments.js skinFits): the yellow paint with its pencil facets, the pink of an eraser,
+// the ferrule's silver for the steel
+G.GUN_SKINS.examDay = { only: ["pistol"], colors: { main: 0xf2c12e, lit: 0xffd85c, dark: 0xc4951b, deep: 0x1f1a0b, alt: 0xe58b9b, altLit: 0xf2a9b6, altMid: 0xd27888, altDark: 0x8a4752,
+  metal: 0xc2c4bd, edge: 0xfff0b0, glint: 0xffffff }, pattern: "pencil", surface: "polymer", on: ["main", "lit", "dark"] };
 // a topic remembered: its camouflage, in the topic's colours (two tones on the pattern tile)
 G.TOPIC_CAMO = {
   "General Academic": [0x4a4f5a, 0x7a8090], "Education": [0x2d4a7a, 0x5f86c4], "Society & Culture": [0x7a3d5c, 0xb06a8c],
@@ -123,6 +132,9 @@ G.ATTACH_UNLOCKS = [
   { id: "skin:level1", kind: "notes", level: "level1" },
   { id: "skin:level2", kind: "notes", level: "level2" },
   { id: "skin:level3", kind: "notes", level: "level3" },
+  // (story series, round 11) Story Mode's rewards: a chapter finished, its collectibles all found
+  { id: "skin:examDay", kind: "story", ch: "ch1", what: "done" },
+  { id: "lexicharm", kind: "story", ch: "ch1", what: "all" },
 ].concat((G.WORD_TOPICS || []).map((t) => ({ id: "skin:camo_" + G.topicSlug(t), kind: "topic", topic: t, share: 0.8 })));
 // open from the start: the two left over (x2, the vertical grip) and the eight base skins
 G.ATTACH_FREE = ["x2", "vgrip"];

@@ -129,7 +129,7 @@ G.StoryEscort = (function () {
   function bite(game, z) {
     const n = npc();
     if (!e || e.down || !n || e.safeT > 0) return;
-    e.hp = Math.max(0, e.hp - Math.max(0, z.damage || 0) * (C().biteK != null ? C().biteK : 1));
+    e.hp = Math.max(0, e.hp - Math.max(0, z.damage || 0) * (C().biteK != null ? C().biteK : 1) * (G.StoryDiff ? G.StoryDiff.dmgK() : 1));   // (round 11: the combat axis)
     e.bites++; e.hurtT = 0.45; e.calmT = 0;
     if (G.Audio && G.Audio.sfx) G.Audio.sfx("body_thud", { pos: new THREE.Vector3(n.pos.x, n.pos.y + 1.2, n.pos.z) });
     if (e.hp <= 0) { fall(game); return; }

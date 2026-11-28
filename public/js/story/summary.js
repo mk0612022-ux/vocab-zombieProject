@@ -38,14 +38,21 @@ G.StorySummary = (function () {
     const base = pool.length >= 4 ? pool : G.getAllBuiltinWords();
     let prev = null;
     G.Questions._fi = 0;
-    return chosen.map((pair) => { const type = G.Questions.pickType(pair, prev); prev = type; return G.Questions.build(pair, type, base); });
+    // (round 11: the language axis -- Beginner its meanings both ways, IELTS 7+ its definitions and sentences; IELTS 5.5
+    // by the word's box: js/story/difficulty.js)
+    const force0 = G.Questions.force, kinds = G.StoryDiff ? G.StoryDiff.testTypes() : null;
+    if (kinds) G.Questions.force = G.shuffle(kinds.slice());
+    try { return chosen.map((pair) => { const type = G.Questions.pickType(pair, prev); prev = type; return G.Questions.build(pair, type, base); }); }
+    finally { G.Questions.force = force0; }
   }
   function test(game, run, done) {
     const qs = run ? questions(run) : [];
     if (!qs.length || !G.Quiz) { done(null); return; }
     const log = { story: run.id, asked: qs.map((q) => q.pair[0]), types: qs.map((q) => q.type) };
     last = { qs: qs.length, asked: log.asked.slice() };
+    const tick = setInterval(() => { if (G.StoryAssist) G.StoryAssist.tick(); if (!G.Quiz.active) clearInterval(tick); }, 200);
     G.Quiz.open(game, () => {
+      clearInterval(tick); if (G.StoryAssist) G.StoryAssist.tick();
       const res = { correct: G.Quiz.correct || 0, mistakes: G.Quiz.mistakes || 0, n: qs.length, missed: (G.Quiz.missed || []).map((p) => p[0]) };
       last.result = res;
       done(res);
@@ -103,8 +110,19 @@ G.StorySummary = (function () {
     const w = words(d), test = o.test;
     const list = c.collectibles || [], main = list.filter((x) => !x.extra), found = new Set(o.found || []);
     const have = new Set((d.collected || []).filter((id) => main.some((x) => x.id === id)));
+    // (round 11: an extra -- the principal's whistle -- shown as found when the save has it, though it is not counted)
+    const had = new Set(d.collected || []);
     const next = c.next && G.Story.chapter(c.next);
     last = Object.assign(last || {}, { shown: true, time: d.curTime, acc, fresh: w.fresh.length, stronger: w.stronger.length, test: test || null, found: Array.from(found), have: have.size, of: main.length });
+    // (round 11) the chapter's achievements (the ones won in this play-through marked new) and its rewards won
+    const ach = G.StoryAwards ? G.StoryAwards.list(o.id) : [];
+    const newly = new Set([].concat(o.awards || [], G.StoryAwards ? G.StoryAwards.info().won : []));
+    const achName = (a) => T("ach." + a.gid + ".name"), achDesc = (a) => T("ach." + a.gid + ".desc");
+    const achHtml = ach.length ? `<div class="ssum-sec"><div class="ssum-h">${esc(T("story.sum.ach", { n: ach.filter((a) => a.won).length, of: ach.length }))}</div><div class="ssum-achs">`
+      + ach.map((a) => `<span class="ssum-ach${a.won ? " won" : ""}${newly.has(a.id) ? " new" : ""}" title="${esc(achName(a) + " — " + achDesc(a))}"><i aria-hidden="true">${a.won ? a.icon : "🔒"}</i><b>${esc(achName(a))}</b>${newly.has(a.id) ? `<em>${esc(T("story.sum.achNew"))}</em>` : ""}</span>`).join("")
+      + `</div></div>` : "";
+    const rewWon = (G.StoryAwards ? G.StoryAwards.rewards(o.id) : []).filter((r) => r.won && r.unlock);
+    const rewHtml = rewWon.length ? `<div class="ssum-rew">${rewWon.map((r) => `<span>${r.icon} ${esc(T("story.reward." + r.id))} — ${esc(T("story.reward." + r.id + ".got"))}</span>`).join("")}</div>` : "";
     const stat = (k, v, cls) => `<div class="ssum-stat${cls ? " " + cls : ""}"><b>${esc(v)}</b><span>${esc(T(k))}</span></div>`;
     el.innerHTML = `<div class="ssum-head"><div class="ssum-kicker">${esc(T("story.chapterN", { n: c.n }))}</div>`
       + `<h2 id="ssum-title">${esc(T(c.title))}</h2><div class="ssum-done">${esc(T("story.sum.done"))}</div></div>`
@@ -113,8 +131,9 @@ G.StorySummary = (function () {
       + `<div class="ssum-sec"><div class="ssum-h">${esc(T("story.sum.new", { n: w.fresh.length }))}</div><div class="ssum-words">${w.fresh.length ? chips(w.fresh) : `<span class="ssum-none">${esc(T("story.sum.noNew"))}</span>`}</div></div>`
       + `<div class="ssum-sec"><div class="ssum-h">${esc(T("story.sum.stronger", { n: w.stronger.length }))}</div><div class="ssum-words">${w.stronger.length ? chips(w.stronger) : `<span class="ssum-none">${esc(T("story.sum.noStronger"))}</span>`}</div></div>`
       + `<div class="ssum-sec"><div class="ssum-h">${esc(T("story.sum.items", { n: have.size, of: main.length }))}</div><div class="ssum-items">`
-      + list.map((x) => `<span class="ssum-item${found.has(x.id) ? " got" : have.has(x.id) ? " had" : ""}${x.extra ? " extra" : ""}" title="${esc(found.has(x.id) || have.has(x.id) ? T("story.item." + x.id) : T("story.sum.notFound"))}" aria-label="${esc(found.has(x.id) || have.has(x.id) ? T("story.item." + x.id) : T("story.sum.notFound"))}">${found.has(x.id) || have.has(x.id) ? x.icon : "?"}</span>`).join("")
-      + `</div><div class="ssum-note">${esc(T("story.sum.itemsNote"))}</div></div>`
+      + list.map((x) => `<span class="ssum-item${found.has(x.id) ? " got" : had.has(x.id) ? " had" : ""}${x.extra ? " extra" : ""}" title="${esc(found.has(x.id) || had.has(x.id) ? T("story.item." + x.id) : T("story.sum.notFound"))}" aria-label="${esc(found.has(x.id) || had.has(x.id) ? T("story.item." + x.id) : T("story.sum.notFound"))}">${found.has(x.id) || had.has(x.id) ? x.icon : "?"}</span>`).join("")
+      + `</div><button type="button" class="btn ssum-nb" data-act="notebook">${esc(T("story.open.notebook"))}</button></div>`
+      + achHtml + rewHtml
       + `<div class="ssum-btns">`
       + (next ? `<button type="button" class="btn ssum-next" data-act="next"${next.soon ? " disabled" : ""}>${esc(T(next.soon ? "story.sum.nextSoon" : "story.sum.next", { n: next.n, title: T(next.title) }))}</button>` : "")
       + `<button type="button" class="btn btn-primary ssum-menu" data-act="menu">${esc(T("story.menu"))}</button></div>`;
@@ -127,6 +146,7 @@ G.StorySummary = (function () {
   }
   function act(a) {
     if (a === "menu") { close(); G.Game.quitToMainMenu(); }
+    else if (a === "notebook") { const r = G.Story.run; if (G.StoryNotebook && r) G.StoryNotebook.open(r.id, () => { const b = el && el.querySelector(".ssum-nb"); if (b && open && G.Input.mode !== "touch") b.focus({ preventScroll: true }); }); }
     else if (a === "next") {
       const run = G.Story.run, c = run && run.ch, next = c && c.next && G.Story.chapter(c.next);
       if (next && !next.soon) { close(); G.Story.start(next.id, null); }

@@ -233,6 +233,35 @@ G.VoxelProps = (function () {
   };
   B.examBox = (g) => { add(g, "cardboard", [-0.3, 0, -0.22, 0.3, 0.36, 0.22]); add(g, "paintRed", [-0.31, 0.15, -0.23, 0.31, 0.21, 0.23]); };
   B.schoolBag = (g) => { add(g, "paintBlue", [-0.18, 0, -0.1, 0.18, 0.4, 0.1]); add(g, "paintBlack", [-0.12, 0.05, 0.1, -0.08, 0.36, 0.12]); add(g, "paintBlack", [0.08, 0.05, 0.1, 0.12, 0.36, 0.12]); add(g, "paintBlue", [-0.14, 0.05, -0.16, 0.14, 0.22, -0.1]); };
+  // (story round 11) the chapter's collectibles: the invigilator's tablet, dropped face up in the corridor (its screen
+  // still lit); the trophy cabinet by the office -- a wooden base, glass, three cups in gold, the plaque over it
+  // (story round 11) many boxes of one material as one mesh: a scene's own prop (placed as the scene begins, after the
+  // level's merge) costs a draw call a material, not one a box -- [faces, x0, y0, z0, x1, y1, z1]
+  function merged(g, list, matKind) {
+    const buf = new (V().Buf)(false);
+    list.forEach((b) => V().addBox(buf, b[1], b[2], b[3], b[4], b[5], b[6], V().faceTiles(b[0]), {}));
+    const m = new THREE.Mesh(buf.geometry(), V().mat(matKind || "prop"));
+    m.castShadow = matKind !== "glass";
+    g.add(m);
+    return m;
+  }
+  B.flyer = (g) => merged(g, [["paper", -0.11, 0.002, -0.15, 0.11, 0.006, 0.15], ["paintBlue", -0.11, 0.006, -0.15, 0.11, 0.008, -0.05], ["lightBlue", -0.05, 0.006, 0.0, 0.05, 0.008, 0.07]]);
+  B.tablet = (g) => {
+    merged(g, [["metalDark", -0.14, 0, -0.1, 0.14, 0.014, 0.1]]);
+    merged(g, [[{ all: "metalDark", top: "screen" }, -0.125, 0.014, -0.085, 0.125, 0.018, 0.085]], "glow");
+  };
+  B.trophyCase = (g) => {
+    const L = [["woodDark", -0.7, 0, -0.22, 0.7, 0.75, 0.22], ["woodDark", -0.7, 1.85, -0.22, 0.7, 1.92, 0.22],
+      ["woodDark", -0.7, 0.75, -0.22, -0.66, 1.85, 0.22], ["woodDark", 0.66, 0.75, -0.22, 0.7, 1.85, 0.22],
+      ["woodDark", -0.66, 0.75, -0.22, 0.66, 1.85, -0.19], ["woodDark", -0.66, 1.28, -0.19, 0.66, 1.31, 0.18]];        // its shelf
+    [[-0.42, 0.75, 0.28], [0, 0.75, 0.36], [0.42, 0.75, 0.24], [-0.24, 1.31, 0.22], [0.26, 1.31, 0.3]].forEach(([x, y, h]) => {
+      L.push(["paintYellow", x - 0.05, y, -0.07, x + 0.05, y + 0.04, 0.03]);                   // a cup: its foot,
+      L.push(["paintYellow", x - 0.018, y + 0.04, -0.035, x + 0.018, y + h * 0.45, 0.0]);       // its stem,
+      L.push(["paintYellow", x - 0.065, y + h * 0.45, -0.07, x + 0.065, y + h, 0.035]);         // its bowl
+    });
+    merged(g, L);
+    merged(g, [["glass", -0.66, 0.75, 0.18, 0.66, 1.85, 0.2]], "glass");
+  };
   // (story round 5) the exam's LexiLens glasses, folded on a desk: a dark frame, the lenses' blue
   B.lexiLens = (g) => {
     add(g, "metalDark", [-0.075, 0.0, -0.012, 0.075, 0.014, 0.012]);
@@ -362,7 +391,7 @@ G.VoxelProps = (function () {
   // colour; o.h its height over the floor (o.y is where place() stands it)
   B.wallSign = (g, o) => {
     o = o || {};
-    const lines = [].concat(o.lines || (o.key ? SIGN(o.key) : o.text || ""));
+    const lines = [].concat(o.lines || (o.keys ? o.keys.map(SIGN) : o.key ? SIGN(o.key) : o.text || ""));   // (story round 11: o.keys, a line each)
     const s = sign(lines, o.w || 1.2, { bg: o.bg != null ? o.bg : 0x1f3a6b, fg: o.fg, scale: 2, pxm: o.pxm });
     s.position.set(0, o.h != null ? o.h : 1.7, 0.01);
     g.add(s);
@@ -385,10 +414,10 @@ G.VoxelProps = (function () {
     "fireExtinguisher", "exhibitBoard", "lexaStandee", "paConsole", "medCabinet", "nurseBed", "piano", "drums", "bleachers", "vaultBox", "canteenTable", "supplyBoxes",
     "examBox", "schoolBag", "papers", "waterCooler", "trashBin", "cone", "bench", "tree", "flagpole", "stage", "podium", "guardBooth", "gate", "policeCar", "schoolVan"];
   // (round 4: the map's own, not in the gallery's list)
-  const MORE = ["deskSet", "shelf", "counter", "cabinet", "sink", "stall", "plant", "vent", "photo", "hoop", "goal", "fence", "lampPost", "wallSign", "doorFrame", "doorLeaf", "lexiLens", "stopwatch", "extinguisher", "megaphone"];
+  const MORE = ["deskSet", "shelf", "counter", "cabinet", "sink", "stall", "plant", "vent", "photo", "hoop", "goal", "fence", "lampPost", "wallSign", "doorFrame", "doorLeaf", "lexiLens", "stopwatch", "extinguisher", "megaphone", "tablet", "trophyCase", "flyer"];
   // what stands on its own (a collider) and what is on a wall or overhead (none)
   const NO_COLLIDER = new Set(["clock", "fan", "lamp", "exitSign", "emergencyLight", "evacSign", "papers", "window", "blackboard", "fireExtinguisher",
-    "vent", "photo", "wallSign", "doorFrame", "doorLeaf", "hoop", "goal", "lampPost", "lexiLens", "stopwatch", "extinguisher", "megaphone"]);
+    "vent", "photo", "wallSign", "doorFrame", "doorLeaf", "hoop", "goal", "lampPost", "lexiLens", "stopwatch", "extinguisher", "megaphone", "tablet", "flyer"]);
 
   function build(id, o) {
     const g = new THREE.Group();

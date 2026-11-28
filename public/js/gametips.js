@@ -49,7 +49,13 @@ G.GameTips = (function () {
     ["gt-ok", "gt-off"].forEach((id) => $(id).addEventListener("pointerdown", (e) => e.stopPropagation()));
     return el;
   }
-  const keyFree = (code) => !Object.values(G.save.settings.keybinds || {}).includes(code);
+  // (story series, round 11: a Story Mode key -- the phone, the torch, LEXA Assist on H -- takes its key only while a
+  // chapter is played: outside one, H and N close a tip as before)
+  const STORY_KEYS = ["phone", "flashlight", "assist"];
+  const keyFree = (code) => {
+    const kb = G.save.settings.keybinds || {}, story = !!(G.Game && G.Game.mode === "story");
+    return !Object.keys(kb).some((a) => kb[a] === code && (story || !STORY_KEYS.includes(a)));
+  };
   function labels() {
     const pad = G.Input && G.Input.padActive, touch = G.Input && G.Input.mode === "touch";
     const k = (code, label) => (!pad && !touch && keyFree(code) ? ` <span class="gt-key">${esc(label)}</span>` : "");

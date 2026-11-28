@@ -30,7 +30,8 @@ G.GunSkin = (function () {
   const TILE = 16, N = 8;                                     // 8 tiles of 16 px in a row
   // (expansion, round 5) two more for the skins (js/gunskins.js): ink letters
   // on paper ("Lexicon") and two-tone camouflage blotches
-  const SURF = { matte: 0, worn: 1, bare: 2, polymer: 3, grip: 4, letters: 5, camo: 6 };
+  // (story series, round 11) and an eighth: a yellow pencil's facets ("Exam Day", a Story Mode reward)
+  const SURF = { matte: 0, worn: 1, bare: 2, polymer: 3, grip: 4, letters: 5, camo: 6, pencil: 7 };
   // the letters' tile: a 3x5 pixel font, two staggered rows of four
   const GLYPHS = { A: "010101111101101", B: "110101110101110", C: "011100100100011", E: "111100110100111",
     W: "101101101111101", O: "010101101101010", R: "110101110101101", D: "110101101101110" };
@@ -81,6 +82,7 @@ G.GunSkin = (function () {
         if (name === "grip" && y % 4 === 0) lum -= 0.06;                                                 // ridges
         if (name === "letters" && inked.has(x + "," + y)) { lum = k.ink; rough = k.inkRough; }            // (round 5) ink
         if (name === "camo" && blotched.has(x + "," + y)) lum -= k.blot;                                 // (round 5) a blotch
+        if (name === "pencil") { const f = x % 4; if (f === 0) lum -= k.facet; else if (f === 1) lum += k.shine; if ((y * 7 + x * 3) % 11 === 0) lum -= k.grain; }   // (story round 11) its facets
         if (scratch.has(x + "," + y)) { lum += k.scratchLum; rough = k.scratchRough; metal = Math.max(metal, k.scratchMetal); }
         // dust settles toward the bottom of a part
         if (y >= TILE - 3 && rnd() < k.dust) { lum -= 0.07; rough = Math.min(1, rough + 0.2); metal *= 0.5; }

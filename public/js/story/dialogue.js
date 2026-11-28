@@ -232,6 +232,7 @@ G.StoryDialogue = (function () {
   function ask(o, done) {
     ensure();
     const opts = (o.options || []).slice(0, 3);
+    quizQ = o.quiz ? { opts, out: [], assisted: false } : null;          // (round 11: LEXA Assist's view of a word question)
     const qText = o.line ? en(o.line, o.vars) : "";
     const head = o.line ? `<div class="sc-q" data-who="${esc(o.who || "")}">${o.who ? `<span class="sd-who">${esc(who(o.who))}</span>` : ""}<div class="sd-line">${mark(qText)}</div>${subHtml(o.line, o.vars, qText)}</div>` : "";
     // (story round 7: a word question's answers bare -- no subtitle, no bold for the chapter's words,
@@ -247,7 +248,7 @@ G.StoryDialogue = (function () {
       const e = !o.quiz.practice && G.WordBank ? (G.WordBank.byId(o.quiz.word) || G.WordBank.familyOf(o.quiz.word)) : null;
       if (e) {
         const clue = o.quiz.kind === "cloze" ? "cloze" : "thai";
-        G.Learning.answerWord(G.WordBank.pairOf(e), right, { recall: G.Learn.isRecall(clue, "shoot"), skills: G.Learning.skillsFor(clue, "shoot") });
+        G.Learning.answerWord(G.WordBank.pairOf(e), right, { recall: G.Learn.isRecall(clue, "shoot"), assisted: !!(quizQ && quizQ.assisted), skills: G.Learning.skillsFor(clue, "shoot") });
         // (story round 7: and its card under the word box, as any answer has -- "✗ systems · ✓ symptom = ...")
         if (G.Explain && G.ExplainCard) {
           const ex = G.Explain.answer({ pair: G.WordBank.pairOf(e), form: o.quiz.form || null, right, clue, answer: "shoot", picked: right ? null : [en(op.text, op.vars), ""] });
@@ -257,14 +258,39 @@ G.StoryDialogue = (function () {
       if (G.Audio) G.Audio.sfx(right ? "correct" : "wrong");
     }
     if (done) done(i, op);
+    quizQ = null;
+  }
+
+  // (round 11) LEXA Assist on a word question in the lines: a wrong answer's button taken away -- never the last one
+  let quizQ = null;
+  const keepN = () => Math.max(1, ((G.CONFIG.story && G.CONFIG.story.assist) || {}).keep || 1);
+  function wrongLeft() {
+    const top = G.Modal && G.Modal.top ? G.Modal.top() : null;
+    if (!quizQ || !top || top.id !== "dialog") return [];
+    return quizQ.opts.map((_, i) => i).filter((i) => !quizQ.opts[i].right && !quizQ.out.includes(i));
+  }
+  function assistable() { return wrongLeft().length > keepN(); }
+  function assist() {
+    const w = wrongLeft();
+    if (w.length <= keepN()) return false;
+    const i = w[Math.floor(Math.random() * w.length)];
+    quizQ.out.push(i); quizQ.assisted = true;
+    const b = document.querySelector(`#dialog-btns [data-i="${i}"]`);
+    if (b) {
+      const had = document.activeElement === b;
+      b.disabled = true; b.classList.add("q-out"); b.setAttribute("aria-disabled", "true");
+      if (had && G.Dialog && G.Dialog.moveFocus) G.Dialog.moveFocus(1);
+    }
+    return true;
   }
 
   function reset() {
     clear();
+    quizQ = null;
     down = false; downT = 0; touchDown = false; fastNow = false; skipDone = false;
     if (hold) hold.classList.add("hidden");
   }
 
-  return { say, ask, busy, next, clear, update, onKey, holdsJump, fast, level, setLevel, cycle, en, sub, mark, glosses, subText, subHtml, reset, ensure,
+  return { say, ask, busy, next, clear, update, onKey, holdsJump, fast, level, setLevel, cycle, en, sub, mark, glosses, subText, subHtml, reset, ensure, assistable, assist,
     get current() { return cur; }, get queued() { return queue.length; } };
 })();

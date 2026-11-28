@@ -246,6 +246,8 @@ G.StoryPrincipal = (function () {
     c.shadowBlur = 0;
     set.tex.needsUpdate = true;
   }
+  // (round 11) a plate of the question: one LEXA Assist took away stays grey and crossed out, whatever else is drawn
+  function drawQ(i, w, state) { const out = !!(B && B.q && B.q.out && B.q.out.includes(i)); drawPlate(plates, i, out ? "✗ " + w : w, out ? "dim" : state); }
   // a plate's quad where its entry says (turned to its yaw); a hidden one folded to nothing
   function quads(set) {
     const a = set.mesh.geometry.attributes.position, W = (C().plateW || 1.5) / 2, H = (C().plateH || 0.42) / 2;
@@ -350,7 +352,7 @@ G.StoryPrincipal = (function () {
     B.wait = B.qLock;
     // a word of the bank: its box -- the form had to be found from the sentence (a recall answer)
     if (q.pair && G.WordBank && G.WordBank.byId && (G.WordBank.byId(q.pair.id || q.pair[0]) || G.WordBank.lookup(q.pair[0])) && G.Learning) {
-      try { G.Learning.answerWord(q.pair, right, { recall: true, skills: ["context"], form: q.form }); } catch (e) { /* (an answer never fails on its bookkeeping) */ }
+      try { G.Learning.answerWord(q.pair, right, { recall: true, assisted: !!q.assisted, skills: ["context"], form: q.form }); } catch (e) { /* (an answer never fails on its bookkeeping) */ }
     }
     if (right) { if (game.correctCount != null) game.correctCount++; } else if (game.wrongCount != null) game.wrongCount++;
     q.shown.forEach((w, k) => drawPlate(plates, k, w, k === q.k ? "right" : k === i ? "wrong" : "dim"));
@@ -672,7 +674,7 @@ G.StoryPrincipal = (function () {
       list.push({ z, s });
     });
     B.scramble = { t: C().scrambleSec || 2, list };
-    if (plates && plates.on && B.q) B.q.shown.forEach((w, i) => drawPlate(plates, i, swapLetters(w), "idle"));
+    if (plates && plates.on && B.q) B.q.shown.forEach((w, i) => drawQ(i, swapLetters(w), "idle"));
     B.scrambled = (B.scrambled || 0) + 1;
     if (G.LexiLens) G.LexiLens.glitch(0.6);
   }
@@ -680,7 +682,7 @@ G.StoryPrincipal = (function () {
     if (!B || !B.scramble) return;
     B.scramble.list.forEach(({ z, s }) => { if (z.alive && z.labelText === s) { z.labelText = z.word; z._label = null; z.setTarget(z.isTarget); } });
     B.scramble = null;
-    if (plates && plates.on && B.q && B.qLock <= 0) B.q.shown.forEach((w, i) => drawPlate(plates, i, w, "idle"));
+    if (plates && plates.on && B.q && B.qLock <= 0) B.q.shown.forEach((w, i) => drawQ(i, w, "idle"));
   }
   // the shield down: on his knees, the patches lit
   function open(game) {
@@ -746,7 +748,7 @@ G.StoryPrincipal = (function () {
     if (!pl || game.state !== "GAMEPLAY") return 0;
     const ab = G.Abilities ? G.Abilities.damageTakenMult() : 1;
     if (ab <= 0) return 0;
-    let dmg = pl.maxHp * frac * (1 - (pl.armorPct || 0)) * ab;
+    let dmg = pl.maxHp * frac * (1 - (pl.armorPct || 0)) * ab * (G.StoryDiff ? G.StoryDiff.dmgK() : 1);
     if (pl.hp >= pl.maxHp - 0.5) dmg = Math.min(dmg, pl.hp - 1);         // (never a kill from full health)
     pl.hp -= dmg;
     pl.wasHitThisLevel = true;
@@ -767,7 +769,7 @@ G.StoryPrincipal = (function () {
     const hit = plateOnRay(origin, dir, far);
     if (!hit) return false;
     // (a shotgun's other pellets, the same shot: taken by the plate, not answered again)
-    if (B.qLock <= 0) answer(game, hit.i);
+    if (B.qLock <= 0 && !(B.q.out && B.q.out.includes(hit.i))) answer(game, hit.i);   // (round 11: a plate taken away answers nothing)
     return true;
   }
   function onHit(game, z, dmg, at, info) {
@@ -904,7 +906,7 @@ G.StoryPrincipal = (function () {
     if (!plates || !plates.on || !B.q || B.qLock > 0 || B.scramble) return;
     game.camera.getWorldPosition(eyeV); game.camera.getWorldDirection(fwdV);
     const h = plateOnRay(eyeV, fwdV, 60), k = h ? h.i : -1;
-    B.q.shown.forEach((w, i) => drawPlate(plates, i, w, i === k ? "hot" : "idle"));
+    B.q.shown.forEach((w, i) => drawQ(i, w, i === k && !(B.q.out && B.q.out.includes(i)) ? "hot" : "idle"));
     B.hot = k;
   }
   // his pose over the gait's (after js/zombieanim.js has posed him)
@@ -1033,6 +1035,22 @@ G.StoryPrincipal = (function () {
   // the plates as the test needs them: where each is, its word
   function plateInfo() { return plates ? plates.list.map((pl) => ({ word: pl.word, state: pl.state, pos: pl.pos.clone(), yaw: pl.yaw, visible: pl.visible && plates.mesh.visible })) : []; }
 
-  return { start, warm, update, reset, onShot, onHit, onDeath, lineStep, info, plateInfo, line, label, pose, swapLetters,
+  // (round 11) LEXA Assist: a wrong plate taken away -- grey, crossed out, answering nothing -- never the last wrong one
+  function wrongPlates() {
+    if (!B || !plates || !plates.on || !B.q || B.qLock > 0 || B.st === "open" || B.st === "phase" || B.st === "down") return [];
+    return B.q.shown.map((_, i) => i).filter((i) => i !== B.q.k && !(B.q.out && B.q.out.includes(i)));
+  }
+  const keepN = () => Math.max(1, ((G.CONFIG.story && G.CONFIG.story.assist) || {}).keep || 1);
+  function assistable() { return wrongPlates().length > keepN(); }
+  function assist() {
+    const w = wrongPlates();
+    if (w.length <= keepN()) return false;
+    const i = w[Math.floor(Math.random() * w.length)];
+    B.q.out = (B.q.out || []).concat(i);
+    B.q.assisted = true;
+    drawQ(i, B.q.shown[i], "idle");
+    return true;
+  }
+  return { start, warm, update, reset, onShot, onHit, onDeath, lineStep, info, plateInfo, line, label, pose, swapLetters, assistable, assist,
     get z() { return B ? B.z : null; }, get active() { return !!B && B.st !== "down"; }, get body() { return body; }, get state() { return B; } };
 })();

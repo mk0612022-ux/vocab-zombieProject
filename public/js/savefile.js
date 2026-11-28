@@ -276,6 +276,8 @@ G.SaveFile = (function () {
         best: bests.length ? Math.min.apply(null, bests) : 0, finishedAt: most(x.finishedAt, y.finishedAt), runs: most(x.runs, y.runs),
         curTime: lead.curTime || 0, curRight: lead.curRight || 0, curWrong: lead.curWrong || 0,
         curWords: obj(lead.curWords),          // (story round 10: the play-through under way's words, with its figures)
+        // (story round 11) LEXA Assist: the play-through under way's presses (No Shortcuts), with it; in all, the more
+        curAssist: lead.curAssist || 0, assists: most(x.assists, y.assists),
       };
     });
     return out;

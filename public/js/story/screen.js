@@ -286,6 +286,13 @@ G.StoryScreen = (function () {
     const v = G.Story.vars(), fill = (s) => String(s).replace(/\{name\}/g, v.name), D = G.StoryDialogue;
     let body = "";
     if (o.plan) body += planSvg(game, o.plan);
+    // (round 11) a golden word found: the word in gold, its meaning, and that it is in the player's words now
+    // (js/story/awards.js golden: a word the bank has goes in at box 1; one still to join the bank, later)
+    if (o.golden && G.StoryAwards) {
+      const gw = G.StoryAwards.golden(o.golden);
+      body += `<div class="story-golden"><div class="sg-word" lang="en">${esc(gw.word)}</div>${gw.meaning ? `<div class="sg-mean">${esc(gw.meaning)}</div>` : ""}`
+        + `<div class="sg-note">${esc(T(gw.added ? "story.golden.added" : gw.bank ? "story.golden.known" : "story.golden.later"))}</div></div>`;
+    }
     if (o.lines && D) {
       if (D.ensure) D.ensure();                    // (its taps on a word: the dialogue's, on the window's body)
       body += o.lines.map((k) => { const text = D.en(k, v); return `<div class="story-card-line"><p class="scl-en">${D.mark(text)}</p>${D.subHtml(k, v, text, "scl-sub")}</div>`; }).join("");

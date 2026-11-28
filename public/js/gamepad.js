@@ -87,6 +87,7 @@ G.Pad = {
       if (g.mode === "story" && G.StoryPhone && G.Story && G.Story.run) {
         if (edge(B.UP)) G.StoryPhone.toggle();
         if (edge(B.DOWN)) G.StoryPhone.torch();
+        if (edge(B.RIGHT) && G.StoryAssist) G.StoryAssist.use();          // (story round 11: LEXA Assist)
       } else [B.UP, B.RIGHT, B.DOWN, B.LEFT].forEach((b, i) => { if (edge(b) && G.onAbilityPress) G.onAbilityPress(i); });
     } else {
       this.releaseHeld();
@@ -123,7 +124,9 @@ G.Pad = {
       // (story series, round 2) a chapter's phone (js/story/phone.js)
       "story-phone": "story-phone-box",
       // (story series, round 7) a cabinet's boxes picked by their labels (js/story/pick.js)
-      "story-pick": "story-pick-box", "story-pa": "story-pa-box", "story-summary": "story-summary-box" };
+      "story-pick": "story-pick-box", "story-pa": "story-pa-box", "story-summary": "story-summary-box",
+      // (story series, round 11) a chapter's notebook (js/story/notebook.js)
+      "story-notebook": "story-notebook-box" };
     if (top && byModal[top.id]) return document.getElementById(byModal[top.id]);
     if (G.TouchCfg && G.TouchCfg.editing) return document.getElementById("touchcfg-panel");
     const cur = G.UI._currentScreen;
@@ -148,6 +151,8 @@ G.Pad = {
 
   navigate(gp, now, edge, dt) {
     const B = this.B;
+    // (story series, round 11) LEXA Assist in a question's window -- the final test, the PA, a cabinet, a word question: Y
+    if (edge(B.Y) && G.StoryAssist && G.StoryAssist.can()) G.StoryAssist.use();
     // (expansion, round 9) the Word Forge's upgrade scene (round 6) has no button: A or B
     // skips it once it has been seen through, as any key or a tap does
     const top0 = G.Modal.top();

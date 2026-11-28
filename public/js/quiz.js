@@ -160,6 +160,7 @@
       if (!this.active || this.stage !== "question") return;
       const q = this.qs[this.i], game = this.game;
       if (q.spell && typeof k === "string" && !G.Spell.norm(k)) return;
+      if (typeof k === "number" && q.out && q.out.includes(k)) return;          // (story round 11: a choice LEXA Assist took away -- its number key too)
       const right = k !== -1 && G.Questions.isRight(q, k);
       this.stage = "feedback"; this.t = 0;
       if (right) this.correct++;

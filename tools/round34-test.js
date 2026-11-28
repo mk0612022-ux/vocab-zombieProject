@@ -72,11 +72,13 @@ G.Round34Test = (function () {
       await wait(0); // ---------------- A: the tables ----------------
       {
         const spec = { reddot: "optic", holo: "optic", x2: "optic", x4: "optic", x8: "optic", suppressor: "muzzle", compensator: "muzzle", brake: "muzzle", extended: "mag", fastmag: "mag", vgrip: "grip", agrip: "grip", laser: "grip" };
-        ok("A thirteen attachments, each in the slot the spec puts it", Object.keys(AT).length === 13 && Object.keys(spec).every((k) => AT[k] && AT[k].slot === spec[k]));
+        // (story series, round 11: and a charm, looks only -- decision D9 -- the one attachment that does nothing)
+        const looks = Object.keys(AT).filter((k) => AT[k].slot === "charm");
+        ok("A thirteen attachments, each in the slot the spec puts it (and the LexiLens charm, looks only)", Object.keys(AT).length === 13 + looks.length && looks.join() === "lexicharm" && Object.keys(spec).every((k) => AT[k] && AT[k].slot === spec[k]));
         const better = { zoom: (v) => v > 1, ads: (v) => v < 1, sway: (v) => v < 1, range: (v) => v > 1, recoilV: (v) => v < 1, recoilH: (v) => v < 1, mag: (v) => v > 1, reload: (v) => v < 1, hip: (v) => v < 1, flash: (v) => v < 1 };
         const worse = { zoom: (v) => v < 1, ads: (v) => v > 1, sway: (v) => v > 1, range: (v) => v < 1, recoilV: (v) => v > 1, recoilH: (v) => v > 1, mag: (v) => v < 1, reload: (v) => v > 1, hip: (v) => v > 1, flash: (v) => v > 1 };
         const sides = (a) => { let b = 0, w = 0; Object.keys(better).forEach((k) => { if (a[k] != null) { if (better[k](a[k])) b++; if (worse[k](a[k])) w++; } }); if (a.sound === "suppressed") b++; if (a.loud > 0) w++; if (a.laser) b++; return { b, w }; };
-        const one = Object.keys(AT).filter((k) => k !== "laser" && !(sides(AT[k]).b >= 1 && sides(AT[k]).w >= 1));
+        const one = Object.keys(AT).filter((k) => k !== "laser" && AT[k].slot !== "charm" && !(sides(AT[k]).b >= 1 && sides(AT[k]).w >= 1));
         ok("A every one a sidegrade: something better, something worse (the laser: only from the hip, nothing aimed)", !one.length && AT.laser.ads == null && AT.laser.zoom == null, one.join());
         ok("A the spec's numbers", AT.suppressor.range === 0.9 && AT.suppressor.flash === 0 && AT.suppressor.sound === "suppressed" && AT.compensator.recoilV === 0.8 && AT.compensator.flash === 1.05
           && AT.brake.recoilV === 0.85 && AT.brake.recoilH === 0.85 && AT.brake.loud > 0 && AT.extended.mag === 1.5 && AT.extended.reload === 1.1 && AT.extended.ads === 1.05

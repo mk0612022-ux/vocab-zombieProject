@@ -95,7 +95,7 @@ window.G = window.G || {};
         guns: { have: guns.filter((w) => S.unlockedWeapons.includes(w.id)).length, total: guns.length },
         notes: { have: notes, total: notesTotal },
         bosses: { beaten: Object.keys(S.bosses.defeated).length, total: bosses },
-        achievements: { have: G.ACHIEVEMENTS.filter((a) => S.achievements[a.id]).length, total: G.ACHIEVEMENTS.length },
+        achievements: (() => { const A = G.shownAchievements ? G.shownAchievements() : G.ACHIEVEMENTS; return { have: A.filter((a) => S.achievements[a.id]).length, total: A.length }; })(),
       };
     },
 
