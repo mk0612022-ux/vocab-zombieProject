@@ -1,10 +1,9 @@
-// Dev-only (not shipped). The story series' round 12 (the full test and the deploy): Story Mode stays hidden at this
-// deploy (the user's decision, 2026-11-29: G.CONFIG.story.enabled false, ?story=1 previews it); its "What's new" notes
-// and its part of How to Play, both shown only while Story Mode is on; a scene's props in a draw call a material
-// (G.VoxelProps.compact); every line of Story Mode's text measured in the four languages (tools/story-text-audit.js)
-// and its screens through the UI audit (tools/ui-text-audit.js, its "story:" steps).
-//   A  the deploy: Story Mode off by default -- no Story tab, the update's notes (not Story Mode's), no Story part in How
-//      to Play
+// Dev-only (not shipped). The story series' round 12 (the full test and the deploy): Story Mode was kept hidden at the
+// round's deploy, then opened for everyone (the user, 2026-11-29: G.CONFIG.story.enabled true; with it false, ?story=1
+// previews it); its "What's new" notes and its part of How to Play, both shown only while Story Mode is on; a scene's
+// props in a draw call a material (G.VoxelProps.compact); every line of Story Mode's text measured in the four languages
+// (tools/story-text-audit.js) and its screens through the UI audit (tools/ui-text-audit.js, its "story:" steps).
+//   A  Story Mode on by default -- the Story tab, its notes due, its part of How to Play; the flag off: none of them
 //   B  Story Mode's "What's new": its six lines (config, strings in four languages), by itself on the Main Menu for an
 //      old player, once (its own id: the update's notes untouched), the key named as bound, How to Play at its part,
 //      never for a new player, never with Story Mode off, a finger's size, the controller
@@ -67,16 +66,22 @@ G.Round50Test = (function () {
     try {
       G.save.tutorialSeen = G.save.tutorialSeen || {};
       mode("desktop");
-      // ================= A: the deploy -- Story Mode hidden =================
+      // ================= A: Story Mode on for everyone (the user, 2026-11-29, after the round) -- and the flag off =================
       {
-        ok("A Story Mode is off in the config (hidden at this deploy)", enabled0 === false, String(enabled0));
+        ok("A Story Mode is on in the config (opened for everyone)", enabled0 === true, String(enabled0));
+        story(true);
+        toMenus();
+        ok("A ...the Story tab, first", G.Lobby.TABS.join() === "story,campaign,training", G.Lobby.TABS.join());
+        ok("A ...Story Mode's notes are the ones due", WN.story() && WN.key() === "news_story1", WN.key());
+        G.UI.showScreen("screen-howtoplay");
+        ok("A ...How to Play with its Story Mode part, scrolled to by helpAt", !$("howto-story").classList.contains("hidden") && G.UI.helpAt("story"));
         story(false);
         toMenus();
-        ok("A ...no Story tab (unless the page was opened with ?story=1)", fromUrl || G.Lobby.TABS.indexOf("story") < 0, G.Lobby.TABS.join());
+        ok("A the flag off: no Story tab (unless the page was opened with ?story=1)", fromUrl || G.Lobby.TABS.indexOf("story") < 0, G.Lobby.TABS.join());
         ok("A ...the update's notes are the ones due, not Story Mode's", fromUrl || (!WN.story() && WN.key() === "news_" + CW.id), WN.key());
         G.UI.showScreen("screen-howtoplay");
-        ok("A ...How to Play without its Story Mode part", fromUrl || $("howto-story").classList.contains("hidden"));
-        ok("A ...and nothing to scroll to", fromUrl || !G.UI.helpAt("story"));
+        ok("A ...How to Play without its Story Mode part, nothing to scroll to", fromUrl || ($("howto-story").classList.contains("hidden") && !G.UI.helpAt("story")));
+        story(true);
         G.UI.goToMainMenu();
         await yield0();
       }

@@ -37,7 +37,9 @@ G.Round4Test = (function () {
       G.Game.state = "MENU";
       const root = document.getElementById("lobby");
       ok("lobby is the main menu", !!root && !document.getElementById("screen-mainmenu").classList.contains("hidden"));
-      ok("two tabs: CAMPAIGN, TRAINING & CUSTOM", root.querySelectorAll(".lobby-tab").length === 2 && /CAMPAIGN/.test(root.querySelector(".lobby-tab").textContent));
+      // (story round 12 follow-up: Story Mode on for everyone -- STORY first, then CAMPAIGN, TRAINING & CUSTOM; the lobby still opens on CAMPAIGN)
+      const tabEls = Array.from(root.querySelectorAll(".lobby-tab"));
+      ok("the tabs: CAMPAIGN, TRAINING & CUSTOM (STORY first while Story Mode is on)", tabEls.map((b) => b.dataset.tab).join() === L().TABS.join() && L().TABS.includes("campaign") && tabEls.some((b) => /CAMPAIGN/.test(b.textContent)), tabEls.map((b) => b.dataset.tab).join());
       // (overhaul, round 5: the icons moved to the Main Menu; a back button in their place)
       ok("a back button to the Main Menu", !!root.querySelector("#lobby-back") && !root.querySelector(".lobby-icon"));
       ok("FEATURED heading", /FEATURED/.test(root.querySelector(".lobby-featured").textContent));

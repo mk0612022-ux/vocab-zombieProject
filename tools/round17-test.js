@@ -367,7 +367,8 @@ G.Round17Test = (function () {
     const spaced = Array.from(document.querySelectorAll("#screen-mainmenu *")).filter((el) => !el.children.length && THAI.test(el.textContent) && !/^(normal|0px)$/.test(getComputedStyle(el).letterSpacing));
     ok("H4 Thai is never spaced out letter by letter (headings spaced in English)", !spaced.length, spaced.slice(0, 3).map((el) => el.className + ": " + getComputedStyle(el).letterSpacing).join());
     const tabs = Array.from(document.querySelectorAll(".lobby-tab")).map((b) => b.textContent);
-    ok("H2 the lobby written again in the new language", tabs.join() === [G.T("lobby.tab.campaign"), G.T("lobby.tab.training")].join() && tabs[0] !== G.STRINGS.en["lobby.tab.campaign"], tabs.join());
+    // (story round 12 follow-up: the Story tab first while Story Mode is on)
+    ok("H2 the lobby written again in the new language", tabs.join() === G.Lobby.TABS.map((t) => G.T("lobby.tab." + t)).join() && tabs[G.Lobby.TABS.indexOf("campaign")] !== G.STRINGS.en["lobby.tab.campaign"], tabs.join());
     ok("H2 names stay English: the guns', the bosses'", G.T("weapon.golden_smg") === G.STRINGS.en["weapon.golden_smg"] && G.T("boss.gravedigger.name") === G.STRINGS.en["boss.gravedigger.name"]);
     await uiLang("en");
     ok("H2 the UI language's file is loaded only when chosen (the others on demand)", G.UI_LANG_FILES && Object.keys(G.UI_LANG_FILES).join() === "th,zh,fr" && typeof G.earlySettings === "object");

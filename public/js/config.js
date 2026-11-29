@@ -632,8 +632,10 @@ G.CONFIG = {
   },
   // ---------------- Story Mode (story series; js/story/*.js, docs/story/) ----------------
   //   enabled      false: no Story tab, no chapter can start (a save's story part stays, unused).
-  //                Off while the series is being built: players do not see a chapter of
-  //                stand-ins. index.html?story=1 turns it on for that page (G.Story.on)
+  //                Off while the series was being built (players saw no chapter of stand-ins;
+  //                index.html?story=1 turns it on for that page, G.Story.on). ON for everyone
+  //                since 2026-11-29 (the user, after round 12): the Story tab, Story Mode's
+  //                "What's new" notes (G.CONFIG.whatsNew.story) and its part of How to Play
   //   chapterShare the share of a group's words from the chapter's own list; the rest are
   //                words due anywhere in the bank (design: 60 / 40). New words stay at
   //                G.CONFIG.waveWords.maxNew a group, as in a wave
@@ -711,7 +713,7 @@ G.CONFIG = {
   //                voiceAfter its two notes the voice (s), voiceLate not that late any more (a line was being said)
   //   screamer     range: where a chapter's Screamer rears up (m, in sight of the player only)
   story: {
-    enabled: false,
+    enabled: true,
     chapterShare: 0.6,
     groupKinds: ["normal", "normal", "fast"],
     floorHp: 1,

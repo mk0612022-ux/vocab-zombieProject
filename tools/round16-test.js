@@ -169,7 +169,10 @@ G.Round16Test = (function () {
     const where = (id) => { const e = $(id); const sec = e && e.closest(".set-sec"); return sec ? sec.id.replace("set-sec-", "") : null; };
     const lost = TABLE.filter(([, id, cat]) => where(id) !== cat);
     // (expansion, round 4: 25 keys with quick melee)
-    ok("F every setting of the old page is here, in its category (" + TABLE.length + ")", !lost.length && document.querySelectorAll("#set-sec-controls .keybind-btn").length === 25, lost.map((x) => x[0] + " -> " + where(x[1])).join("; "));
+    // (story round 12 follow-up: with Story Mode on, its three keys -- phone, flashlight, LEXA Assist -- are listed too)
+    const storyKeys = ["phone", "flashlight", "assist"], kbs = Array.from(document.querySelectorAll("#set-sec-controls .keybind-btn"));
+    const kbOk = kbs.filter((b) => !storyKeys.includes(b.dataset.action)).length === 25 && kbs.filter((b) => storyKeys.includes(b.dataset.action)).length === (G.Story && G.Story.on() ? 3 : 0);
+    ok("F every setting of the old page is here, in its category (" + TABLE.length + ")", !lost.length && kbOk, lost.map((x) => x[0] + " -> " + where(x[1])).join("; ") + " keys " + kbs.length);
     const missingNew = NEW.filter(([, id, cat]) => where(id) !== cat);
     ok("F the new ones too: render resolution, screen-edge margin, controller look, Learning Style, languages, account, privacy", !missingNew.length, missingNew.map((x) => x[0]).join("; "));
     // the kinds of control

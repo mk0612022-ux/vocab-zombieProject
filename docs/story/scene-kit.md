@@ -259,7 +259,7 @@ rewards: [{ id, icon, unlock: "<id ใน G.ATTACH_UNLOCKS>" } | { id, icon, ite
 
 ## ทดสอบรวม หน้าต่างมีอะไรใหม่ HELP (รอบ 12)
 ```js
-G.CONFIG.story.enabled                 // false = ซ่อน (ตัดสินรอบ 12: deploy แบบซ่อนไว้ก่อน) · ?story=1 เปิดเฉพาะหน้านั้น
+G.CONFIG.story.enabled                 // true = เปิดให้ทุกคน (ผู้ใช้สั่งหลังรอบ 12) · false = ซ่อน แล้ว ?story=1 เปิดเฉพาะหน้านั้น
 G.CONFIG.whatsNew.story                // { id: "story1", title, intro, items } แสดงแทนชุดของอัปเดตเฉพาะตอน Story Mode เปิด
 G.CONFIG.story.voxel.compactProps      // true = พร็อพของฉากรวมเป็น mesh เดียวต่อวัสดุ (G.VoxelProps.compact)
 G.StoryTextAudit.run({ langs: ["en", "th", "zh", "fr"] })   // tools/story-text-audit.js: วัดทุกบรรทัดบนจอ

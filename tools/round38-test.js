@@ -34,6 +34,10 @@ G.Round38Test = (function () {
     const real = g._update0 || g.update;
     const I = G.Input, P = G.Pad;
     G._missingKeys = {};
+    // (story round 12 follow-up: these are the update's notes and How to Play's expansion part -- with Story Mode on,
+    // its own notes come instead and its part is shown under them: tools/round50-test.js has those. Off for this run)
+    const story0 = G.CONFIG.story.enabled;
+    G.CONFIG.story.enabled = false;
     G.Input.requestPointerLock = () => {};
     const step = (n, dt) => { for (let i = 0; i < n; i++) real.call(g, dt || 1 / 60); };
     const yield0 = () => wait(0);
@@ -344,6 +348,7 @@ G.Round38Test = (function () {
       ok("no exception", false, e.message + " " + (e.stack || "").split("\n").slice(0, 3).join(" | "));
     } finally {
       G.CONFIG.expansion.whatsNew = true;
+      G.CONFIG.story.enabled = story0;
       I.padActive = false; I.mode = "desktop";
       Object.keys(I.keys).forEach((k) => { I.keys[k] = false; });
       G.Spawner.update = spawn0;
