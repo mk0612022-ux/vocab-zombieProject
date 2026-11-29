@@ -37,6 +37,12 @@ G.UI = {
       el.classList.add("fade-in");
     }
     this._currentScreen = id;
+    // (story series, round 12) How to Play's Story Mode part, only while Story Mode is on
+    if (id === "screen-howtoplay") {
+      const hs = this.el("howto-story");
+      if (hs) hs.classList.toggle("hidden", !(G.Story && G.Story.on && G.Story.on()));
+      this.el(id).scrollTop = 0;
+    }
     if (G.Tips) G.Tips.hide();
     // the lobby is refreshed each time it comes back (scores, notes, words
     // and locks may have changed behind it)
@@ -52,6 +58,14 @@ G.UI = {
     if (id === "screen-home" || id === "screen-mainmenu" || !id) document.body.classList.remove("over-home");
   },
   hideAllScreens() { this.showScreen(null); },
+  // (story series, round 12) How to Play scrolled to one of its parts ("story": Story Mode's,
+  // from Story Mode's "What's new" notes)
+  helpAt(part) {
+    const el = part === "story" ? this.el("howto-story") : null, sc = this.el("screen-howtoplay");
+    if (!el || !sc || el.classList.contains("hidden")) return false;
+    sc.scrollTop += el.getBoundingClientRect().top - sc.getBoundingClientRect().top - 12;
+    return true;
+  },
   // (round 3, H) the menus in another language, or the words in other
   // languages: the screen in view written again where it is drawn from code
   // (static text: G.applyStaticStrings, js/strings.js)

@@ -193,6 +193,8 @@ G.StoryCast = (function () {
     }
     const g = G.VoxelProps.place({ scene: game.scene, world: game.world }, d.kind, at.x || 0, at.z || 0, d.yaw || 0, o);
     if (d.rx || d.rz) { g.rotation.x = d.rx || 0; g.rotation.z = d.rz || 0; }       // (round 7: knocked over)
+    // (round 12) a draw call a material, not one a box (G.CONFIG.story.voxel.compactProps false: as built)
+    if (G.VoxelProps.compact && !(G.CONFIG.story.voxel && G.CONFIG.story.voxel.compactProps === false)) G.VoxelProps.compact(g);
     let col = null;
     if (d.collider !== false && !G.VoxelProps.NO_COLLIDER.has(d.kind)) {
       g.updateMatrixWorld(true);
@@ -207,6 +209,8 @@ G.StoryCast = (function () {
     const p = props[id];
     if (!p) return;
     if (p.col && G.ColGrid) G.ColGrid.remove(game.world, p.col);
+    // (round 12: a compacted prop's merged geometry is its own -- the rest is shared with the props' templates)
+    if (!p.own && p.g) p.g.traverse((o) => { if (o.userData && o.userData.compacted && o.geometry) o.geometry.dispose(); });
     dispose(p.g, !!p.own);
     delete props[id];
   }

@@ -462,7 +462,73 @@ G.VoxelProps = (function () {
     return g;
   }
 
+  // (story round 12) a scene's own prop in as few draw calls as it has materials: its boxes of one material baked into
+  // one mesh, in the group's own space (they never move apart -- the whole prop is still moved, pushed or taken away
+  // as one). A scene's props come after the level's merge, so each box was a draw call of its own: 1-1's papers and
+  // bags were 37 of the corridor's 148. What moves inside a prop (a fan's blades: userData.moves) is left as it is;
+  // the new geometry is the prop's own (userData.compacted on its mesh: js/story/cast.js disposes of it)
+  function compact(g) {
+    if (!g || (g.userData && (g.userData.moves || g.userData.spin))) return g;
+    g.updateMatrixWorld(true);
+    const inv = new THREE.Matrix4().copy(g.matrixWorld).invert();
+    const groups = new Map();
+    g.traverse((o) => {
+      if (o === g || !o.isMesh || o.isSkinnedMesh || o.isInstancedMesh || Array.isArray(o.material) || !o.visible) return;
+      const geo = o.geometry;
+      if (!geo || !geo.index || !geo.attributes.position || !geo.attributes.normal || geo.morphAttributes && Object.keys(geo.morphAttributes).length) return;
+      const k = o.material.uuid + "|" + Object.keys(geo.attributes).sort().join(",") + "|" + (o.castShadow ? 1 : 0) + (o.receiveShadow ? 1 : 0) + "|" + o.renderOrder;
+      if (!groups.has(k)) groups.set(k, []);
+      groups.get(k).push(o);
+    });
+    const mw = new THREE.Matrix4(), nm = new THREE.Matrix3(), v = new THREE.Vector3();
+    groups.forEach((list) => {
+      if (list.length < 2) return;
+      const a0 = list[0].geometry.attributes, names = Object.keys(a0);
+      let verts = 0, idx = 0;
+      list.forEach((o) => { verts += o.geometry.attributes.position.count; idx += o.geometry.index.count; });
+      const out = {};
+      names.forEach((n) => { out[n] = new Float32Array(verts * a0[n].itemSize); });
+      const index = verts > 65535 ? new Uint32Array(idx) : new Uint16Array(idx);
+      let vo = 0, io = 0;
+      list.forEach((o) => {
+        mw.multiplyMatrices(inv, o.matrixWorld);
+        nm.getNormalMatrix(mw);
+        const ga = o.geometry.attributes, n = ga.position.count;
+        for (let i = 0; i < n; i++) {
+          v.fromBufferAttribute(ga.position, i).applyMatrix4(mw);
+          out.position[(vo + i) * 3] = v.x; out.position[(vo + i) * 3 + 1] = v.y; out.position[(vo + i) * 3 + 2] = v.z;
+          v.fromBufferAttribute(ga.normal, i).applyMatrix3(nm).normalize();
+          out.normal[(vo + i) * 3] = v.x; out.normal[(vo + i) * 3 + 1] = v.y; out.normal[(vo + i) * 3 + 2] = v.z;
+        }
+        names.forEach((name) => {
+          if (name === "position" || name === "normal") return;
+          const a = ga[name], s = a.itemSize, dst = out[name];
+          for (let i = 0; i < n; i++) {
+            dst[(vo + i) * s] = a.getX(i);
+            if (s > 1) dst[(vo + i) * s + 1] = a.getY(i);
+            if (s > 2) dst[(vo + i) * s + 2] = a.getZ(i);
+            if (s > 3) dst[(vo + i) * s + 3] = a.getW(i);
+          }
+        });
+        const ix = o.geometry.index;
+        for (let i = 0; i < ix.count; i++) index[io + i] = ix.getX(i) + vo;
+        vo += n; io += ix.count;
+      });
+      const geo = new THREE.BufferGeometry();
+      names.forEach((n) => geo.setAttribute(n, new THREE.BufferAttribute(out[n], a0[n].itemSize)));
+      geo.setIndex(new THREE.BufferAttribute(index, 1));
+      geo.computeBoundingSphere();
+      geo.computeBoundingBox();
+      const m = new THREE.Mesh(geo, list[0].material);
+      m.castShadow = list[0].castShadow; m.receiveShadow = list[0].receiveShadow; m.renderOrder = list[0].renderOrder;
+      m.userData.compacted = list.length;
+      list.forEach((o) => { if (o.parent) o.parent.remove(o); });
+      g.add(m);
+    });
+    return g;
+  }
+
   // a map's sheet of signs (G.VoxelTex.atlas) while it is built; null after
   const useAtlas = (a) => { sheet = a || null; made.clear(); };
-  return { LIST, MORE, NO_COLLIDER, build, place, sign, add, useAtlas };
+  return { LIST, MORE, NO_COLLIDER, build, place, sign, add, useAtlas, compact };
 })();

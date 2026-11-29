@@ -1145,7 +1145,8 @@ G.STRINGS.fr = {
     "story.ch1.n.cal": "Test de niveau d'anglais · 08:30 · Salle 305", "story.ch1.n.ad": "LEXA v2.1 — Bilingue dès demain matin. Sans réviser.",
     "story.ch1.m.beam1": "J'ai utilisé LEXA hier soir. Ne le dis pas à Kru Min.", "story.ch1.m.beam2": "Je me sens bizarre... comme si les mots m'échappaient.",
     "story.ch1.c.what": "Tu as fait QUOI ?", "story.ch1.c.promise": "On avait promis. Pas de raccourcis.",
-    "story.ch1.d.radio": "...des cas de perte soudaine de la parole dans trois quartiers. Symptômes : maux de tête et oubli de mots simples. NeuroLex affirme qu'il n'y a aucun lien avec son patch LEXA...",
+    "story.ch1.d.radio": "...des cas de perte soudaine de la parole dans trois quartiers. Symptômes : maux de tête et oubli de mots simples.",
+    "story.ch1.d.radio2": "NeuroLex affirme qu'il n'y a aucun lien avec son patch LEXA...",
     "story.ch1.d.beamThing": "Tu as apporté le... le truc... pour écrire ?",
     "story.ch1.c.pencil": "Un crayon ?", "story.ch1.c.eraser": "Une gomme ?", "story.ch1.c.ruler": "Une règle ?",
     "story.ch1.d.beamPencil": "Un crayon ! C'est ça. Un crayon.", "story.ch1.d.beamPencilNo": "Non, non... un crayon ! C'est ça. Un crayon.",
@@ -1455,6 +1456,23 @@ G.STRINGS.fr = {
       + "<ul><li>Le jeu garde tout seul des <b>sauvegardes de secours</b> de votre progression sur cet appareil. Paramètres &gt; Données : <b>exportez</b> votre sauvegarde dans un fichier (gardez-le, ou passez-le sur un autre appareil), <b>importez</b>-en une, revenez à une sauvegarde de secours ou recommencez</li>"
       + "<li><b>Signaler un bug</b> : <b>F8</b>, le menu pause ou le bouton ci-dessous. Le signalement (ce qui s'est passé, l'état du jeu, une capture si vous voulez) est enregistré dans un fichier que vous envoyez vous-même : le jeu n'envoie rien tout seul</li>"
       + "<li><b>Signalez un mot</b> avec le drapeau de sa carte ou de son explication quand un sens ou un exemple semble faux. Paramètres &gt; Aide garde les mots signalés, prêts à exporter. Aucun mot n'est modifié automatiquement</li></ul>",
+    "news.storyTitle": "Nouveau : mode Histoire", "news.storyIntro": "Lost for Words, chapitre 1 « Escape the School » : une histoire d'environ 50 minutes, racontée avec les mots que vous apprenez.",
+    "news.storyCh1.t": "Chapitre 1 : Escape the School", "news.storyCh1.d": "Le jour de l'examen tourne à l'épidémie. Allez de la salle 305 jusqu'au portail de l'école avec Kru Min et vos camarades : 8 scènes, deux boss, une sauvegarde à la fin de chaque scène. Dans l'onglet Histoire.",
+    "news.storyLens.t": "La LexiLens et ses mots", "news.storyLens.d": "Les lunettes de LEXA posent les questions. Un mot du chapitre revient trois fois : dans l'histoire, en question, puis en révision. Chaque réponse compte dans vos boîtes de mémoire, comme dans un niveau.",
+    "news.storyLevel.t": "Deux difficultés", "news.storyLevel.d": "Combat (Histoire, Normal, Difficile) et langue (Débutant, IELTS 5.5, IELTS 7+), réglés séparément dans la fenêtre du chapitre ou dans Paramètres > Jeu.",
+    "news.storyAssist.t": "LEXA Assist", "news.storyAssist.d": "{assist} ou le bouton 💡 retire une mauvaise réponse. Une réponse donnée avec son aide laisse la boîte de mémoire du mot où elle est.",
+    "news.storyFind.t": "Objets et mots d'or", "news.storyFind.d": "14 objets à trouver, dont quatre mots d'or qui scintillent. Le Carnet du chapitre les garde, et six succès sont à gagner.",
+    "news.storyReward.t": "Récompenses pour vos armes", "news.storyReward.d": "Finissez le chapitre pour le skin de pistolet Exam Day ; trouvez les 14 objets pour la breloque LexiLens, à accrocher à n'importe quelle arme.",
+    "howto.body4": "<h3>Mode Histoire</h3>"
+      + "<ul><li><b>Lost for Words</b>, chapitre 1 « Escape the School » : une histoire d'environ 50 minutes, un prologue et 8 scènes, depuis l'onglet <b>Histoire</b>. Le jeu sauvegarde à la fin de chaque scène (et à quelques endroits au milieu) : <b>Continuer</b> vous y ramène. Le prologue peut être passé une fois vu</li>"
+      + "<li>Les mots du chapitre reviennent trois fois : vus dans l'histoire, demandés, puis révisés. La plupart des mots d'un groupe sont ceux du chapitre, les autres sont des mots à réviser, et chaque réponse compte dans vos <b>boîtes de mémoire</b> comme dans un niveau. Touchez un mot souligné en pointillés dans une réplique pour voir sa carte</li>"
+      + "<li><b>T</b> téléphone (messages, indications), <b>L</b> lampe torche, <b>E</b> pour utiliser les objets (certains se maintiennent). Maintenez <b>Espace</b> pour passer une partie de cinématique déjà vue. À la manette, la croix vers le haut ouvre le téléphone et vers le bas la lampe ; en tactile, les boutons téléphone et lampe</li></ul>"
+      + "<h3>Difficulté et LEXA Assist</h3>"
+      + "<ul><li><b>Combat</b> (Histoire, Normal, Difficile) : les dégâts subis, le nombre de zombies, les munitions trouvées. <b>Langue</b> (Débutant, IELTS 5.5, IELTS 7+) : le sens dans votre langue ou des définitions et phrases en anglais, des réponses qui se ressemblent, le test de fin de chapitre et les sous-titres. Réglez-les dans la fenêtre du chapitre ou dans Paramètres &gt; Jeu, même en cours de chapitre</li>"
+      + "<li><b>LEXA Assist</b> (<b>H</b>, le bouton 💡 ou la croix vers la droite de la manette) retire une mauvaise réponse, jamais la dernière. Un mot répondu avec son aide reste dans sa boîte, et cette partie du chapitre perd le succès Pas de raccourci</li></ul>"
+      + "<h3>Objets à collectionner et récompenses</h3>"
+      + "<ul><li>14 objets à trouver, en trois sortes : preuves, souvenirs et quatre <b>mots d'or</b> qui scintillent. Le <b>Carnet</b> du chapitre garde ce que vous avez trouvé et indique dans quelle scène sont les autres</li>"
+      + "<li>Six succès. Finir le chapitre débloque le skin de pistolet <b>Exam Day</b> ; trouver les 14 objets débloque la <b>breloque LexiLens</b>, pour n'importe quelle arme (Armurerie)</li></ul>",
     "skin.factory": "D'usine", "skin.blackSteel": "Noir et acier", "skin.woodSteel": "Bois et acier", "skin.blackFde": "Noir et sable", "skin.silverBlack": "Argent et noir",
     "skin.odBlack": "Olive et noir", "skin.whiteBlack": "Blanc et noir", "skin.gunmetalBrown": "Gris canon et brun", "skin.darkLens": "Noir, lentille bleue",
     "skin.lexicon": "Lexique", "skin.scholarGold": "Or érudit", "skin.level1": "Couleurs de l'école", "skin.level2": "Blanc d'hôpital", "skin.level3": "Gris bunker", "skin.camo": "Camouflage {topic}",

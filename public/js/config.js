@@ -612,6 +612,23 @@ G.CONFIG = {
       { key: "train", icon: "🎓" },
       { key: "save", icon: "💾" },
     ],
+    // (story series, round 12) Story Mode's notes: while Story Mode is on (G.Story.on(): the flag
+    // story.enabled, or ?story=1) they take the place of the notes above, once for each player
+    // (tutorialSeen["news_" + their id]). With the flag off nobody sees them, so turning Story
+    // Mode on later brings them up then. title / intro: string keys of their own
+    story: {
+      id: "story1",
+      title: "news.storyTitle",
+      intro: "news.storyIntro",
+      items: [
+        { key: "storyCh1", icon: "📖" },
+        { key: "storyLens", icon: "👓" },
+        { key: "storyLevel", icon: "🎚️" },
+        { key: "storyAssist", icon: "💡" },
+        { key: "storyFind", icon: "✨" },
+        { key: "storyReward", icon: "🎁" },
+      ],
+    },
   },
   // ---------------- Story Mode (story series; js/story/*.js, docs/story/) ----------------
   //   enabled      false: no Story tab, no chapter can start (a save's story part stays, unused).
@@ -643,7 +660,9 @@ G.CONFIG = {
   //                mapChunk a chapter map's, siteChunk its grounds' (round 4: bigger -- fewer draw
   //                calls on a whole campus; the grounds' merge cells the same size; story round 10: the house's
   //                chunks 64 m too -- the chapter's boss in the flag yard, a line of students and the whole school
-  //                in view, was 174 calls on Low; the storeys stay their own bands)
+  //                in view, was 174 calls on Low; the storeys stay their own bands); compactProps
+  //                (round 12): a scene's own props baked into a mesh a material (G.VoxelProps.compact --
+  //                1-1's corridor was 148 calls with no zombie, 37 of them papers and bags); false: a box each
   //   (story series, round 5: the prologue's tools)
   //   cam.seatDrop how much lower the eyes are sat at a desk (m)
   //   cast         a scene's people (js/story/cast.js): walkSpeed along a path, followDist behind
@@ -701,7 +720,7 @@ G.CONFIG = {
     phone: { toastSec: 4.5, torch: { color: 0xfff1d6, intensity: 1.7, distance: 26, angle: 0.48, penumbra: 0.65, decay: 1.4 } },
     lens: { sysSec: 3.2, correctSec: 1.5, bootSec: 0.9 },
     cam: { lookSec: 1.2, seatDrop: 0.48, fallDrop: 1.05 },
-    voxel: { px: 0.05625, ao: [0.52, 0.68, 0.84, 1], glassOpacity: 0.42, zombies: true, patchIdle: 0.55, patchLock: 2.6, chunk: 16, mapChunk: 64, siteChunk: 64 },
+    voxel: { px: 0.05625, ao: [0.52, 0.68, 0.84, 1], glassOpacity: 0.42, zombies: true, patchIdle: 0.55, patchLock: 2.6, chunk: 16, mapChunk: 64, siteChunk: 64, compactProps: true },
     cast: { walkSpeed: 1.4, followDist: 1.6, followSpeed: 3.4, followLeash: 9, lungeSpeed: 1.6, lungeStop: 0.95, seatH: 0.45, turnGlitch: 0.45 },
     use: { qteSec: 1.6, qteWindow: 0.2, qteHurt: 12, qteRetry: 0.9 },
     quiz: { dist: 1.9, gap: 0.82, rise: -0.05, aim: 0.2, settle: 0.35, nextRight: 1.4, nextWrong: 2.4 },

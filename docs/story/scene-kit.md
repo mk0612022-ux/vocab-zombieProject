@@ -256,3 +256,21 @@ rewards: [{ id, icon, unlock: "<id ใน G.ATTACH_UNLOCKS>" } | { id, icon, ite
 - คำถามแบบใหม่ที่มีตัวเลือก: ให้โมดูลมี `assistable` / `assist` และส่ง `assisted` ไปกับ `G.Learning.answerWord` ไม่งั้น LEXA Assist ไม่เห็นคำถามนั้น
 - อย่าใช้ perl แทนข้อความที่มีอักขระนอก ASCII ในส่วนแทนที่ (ข้อความทั้งไฟล์จะกลายเป็นอักษรเพี้ยน): ใช้ Edit หรือไบต์ \xNN
 - ปุ่มใหม่ของ Story Mode ใส่ใน `STORY_KEYS` ทั้งใน `settings.js` (แสดงเฉพาะตอน Story Mode เปิด) และ `gametips.js` (จองปุ่มเฉพาะตอนเล่นบท: H และ N ของคำแนะนำในแคมเปญยังใช้ได้)
+
+## ทดสอบรวม หน้าต่างมีอะไรใหม่ HELP (รอบ 12)
+```js
+G.CONFIG.story.enabled                 // false = ซ่อน (ตัดสินรอบ 12: deploy แบบซ่อนไว้ก่อน) · ?story=1 เปิดเฉพาะหน้านั้น
+G.CONFIG.whatsNew.story                // { id: "story1", title, intro, items } แสดงแทนชุดของอัปเดตเฉพาะตอน Story Mode เปิด
+G.CONFIG.story.voxel.compactProps      // true = พร็อพของฉากรวมเป็น mesh เดียวต่อวัสดุ (G.VoxelProps.compact)
+G.StoryTextAudit.run({ langs: ["en", "th", "zh", "fr"] })   // tools/story-text-audit.js: วัดทุกบรรทัดบนจอ
+G.UIAudit.run({ lang: "th", only: "story:" })              // tools/ui-text-audit.js: เฉพาะหน้าจอของ Story Mode
+G.PerfStory.run("medium", 180)                             // tools/perf-story.js: เวลาเฟรมของฉากในบทบน GPU ของเครื่องนี้
+```
+- **หน้าต่างมีอะไรใหม่** (`js/whatsnew.js`): ชุดที่ใช้ตอนนี้ = `G.WhatsNew.story()` ? ชุดของ Story Mode : ชุดของอัปเดต · อ่านแยกกันตาม id (`tutorialSeen.news_<id>`) · `G.WhatsNew.keys()` = ทุกชุด (ตัวรันทดสอบตั้งให้อ่านแล้วหมด) · ปุ่ม "วิธีเล่น" ของชุด Story Mode เปิดหน้าวิธีเล่นที่หัวข้อ Story Mode (`G.UI.helpAt("story")`)
+- **HELP**: `howto.body4` (`#howto-story`) แสดงเฉพาะตอน Story Mode เปิด (`G.UI.showScreen("screen-howtoplay")`) · แท็ก HTML ต้องเรียงเหมือนกันทุกภาษา (check-strings)
+- **พร็อพของฉาก**: `G.StoryCast.prop` รวมกล่องที่ใช้วัสดุเดียวกันในพร็อพชิ้นนั้นเป็น mesh เดียว (ในพิกัดของกลุ่มเอง: ดัน ขยับ เอาออกทั้งชิ้นได้เหมือนเดิม) · ข้ามของที่มีชิ้นขยับเอง (`userData.moves` เช่นพัดลม) · geometry ที่รวมแล้วเป็นของพร็อพชิ้นนั้น (`userData.compacted`) ทิ้งเมื่อ `unprop`
+
+## ข้อควรระวัง (รอบ 12)
+- ฉากที่มีซอมบี้ voxel หลายตัวในสายตา: ซอมบี้ตัวละ ~8 draw calls (แขนขา 4 หัว ตัว แพตช์เรืองแสง ป้ายคำ) · งบ < 150 บน Low คือราว 8 ตัวในทางเดิน · ฉากแคมเปญที่มีซอมบี้ 16 ตัวใช้ ~350
+- พร็อพที่โค้ดต้องเข้าไปแตะชิ้นข้างใน (ซ่อนบางกล่อง เปลี่ยนสีบางชิ้น): ใส่ `userData.moves` หรือแยกเป็นพร็อพของตัวเอง ไม่งั้น compact รวมไปแล้ว
+- ตัวตรวจข้อความ (`story-text-audit.js`) หาบรรทัดจากข้อมูลของบท (`{ who, line }` · `["sys", ...]` · `["objective", ...]` · `["hint", ...]`): บรรทัดที่โมดูลแสดงเองโดยไม่ผ่านข้อมูลของบทต้องเพิ่มในรายการของตัวตรวจ

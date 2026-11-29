@@ -9,7 +9,8 @@
 //   const r = await G.UIAudit.run();          // whole tour
 //   r.problems                                  // [] when everything is clean
 // (Round 3: G.UIAudit.run({ lang: "fr" }) tours it with the menus in that
-// language -- French is the longest, Thai the tallest. Thai is only "left
+// language -- French is the longest, Thai the tallest. (Story round 12: { only: "story:" }
+// tours only Story Mode's screens.) Thai is only "left
 // over" while the menus are not Thai; a word or meaning marked with its own
 // lang, and the language choices (each named in itself), are not counted.)
 window.G = window.G || {};
@@ -57,7 +58,11 @@ G.UIAudit = {
       if (el.closest(".seg-lang, [data-lang-self], [lang=\"th\"]") || !this.visible(el)) return;
       ["aria-label", "title", "placeholder"].forEach((a) => {
         const v = el.getAttribute(a);
-        if (v && THAI.test(v)) out.push({ text: a + "=" + v.slice(0, 60), where: this.path(el) });
+        if (!v || !THAI.test(v)) return;
+        // (story round 12: a word's meaning in a tooltip is vocabulary, as in the text -- the chapter summary's word chips)
+        let rest = v;
+        for (const m of M) if (rest.includes(m)) rest = rest.split(m).join(" ");
+        if (THAI.test(rest)) out.push({ text: a + "=" + v.slice(0, 60), where: this.path(el) });
       });
     });
     return out;
@@ -142,8 +147,12 @@ G.UIAudit = {
     document.head.appendChild(freeze);
     window.alert = (m) => { dialogs.push(String(m)); };
     window.confirm = (m) => { dialogs.push(String(m)); return false; };
-    const step = async (name, fn) => { try { await fn(); } catch (e) { this.results.push({ name, error: e.message }); return; } await this.frame(); this.check(name); };
+    // (story round 12: opts.only -- only the steps whose name starts with it, e.g. "story:")
+    const step = async (name, fn) => { if (opts.only && name.indexOf(opts.only) !== 0) return; try { await fn(); } catch (e) { this.results.push({ name, error: e.message }); return; } await this.frame(); this.check(name); };
     try {
+      // (story round 12: { only: "story:" } skips the whole tour up to Story Mode's screens -- the code between its
+      // steps leans on the steps before it)
+      if (opts.only !== "story:") {
       await step("main menu", () => UI.goToMainMenu());
       await step("level select", () => Game.goToLevelSelect());
       // round 4: every card of the lobby, both tabs, and its back button in focus
@@ -636,6 +645,46 @@ G.UIAudit = {
         G.save.settings.tips = true; G.save.tipsSeen = {}; if (G.GameTips) { G.GameTips.reset(); G.GameTips.show("ironclad"); }
       });
       await step("expansion: the end", () => { if (G.GameTips) G.GameTips.hide(); Game.quitToMainMenu(); G.Modal.reset(); });
+      }     // (the tour up to here)
+      // ---------------- (story series, round 12) Story Mode's screens, Story Mode on for them ----------------
+      // (every line of its dialogue, its glasses' lines, objectives and hints: tools/story-text-audit.js)
+      if (G.Story && G.STORY_CHAPTERS && G.STORY_CHAPTERS.ch1) {
+        const en0 = G.CONFIG.story.enabled, ch = G.STORY_CHAPTERS.ch1;
+        const upd0 = Game._update0 || realUpdate;
+        const runTo = (fn) => { G.Dialog.close(); G.Modal.reset(); Game.update = upd0; fn(); Game.update = function () {}; G.Modal.reset(); Game.paused = false; Game.state = "GAMEPLAY"; UI.showScreen(null); UI.setHudVisible(true); };
+        G.CONFIG.story.enabled = true;
+        if (G.WhatsNew && G.WhatsNew.keys) G.WhatsNew.keys().forEach((k) => { G.save.tutorialSeen[k] = true; });
+        try {
+          await step("story: What's new", () => { G.Modal.reset(); UI.goToMainMenu(); if (G.WhatsNew) G.WhatsNew.open(); });
+          await step("story: How to Play, Story Mode's part", () => { G.Dialog.close(); G.Modal.reset(); UI.showScreen("screen-howtoplay"); UI.helpAt("story"); });
+          await step("story: the lobby's tab", () => UI.goToMainMenu({ tab: "story", select: "story1" }));
+          await step("story: the chapter's window (its difficulty rows)", () => {
+            G.save.story = G.normalizeStory({ ch: { ch1: { started: true, prologueDone: true, scene: 3, cp: { scene: 3, beat: 0, at: Date.now() }, collected: ["flyer", "tablet", "shortcut"] } } });
+            G.Story.open("ch1");
+          });
+          await step("story: the notebook", () => { G.Dialog.close(); G.StoryNotebook.open("ch1"); });
+          await step("story: the notebook, a card read again", () => { const b = document.querySelector("#story-notebook-box [data-item]"); if (b) b.click(); });
+          await step("story: Settings > Gameplay", () => { G.StoryNotebook.close(); UI._settingsReturn = "screen-mainmenu"; UI.renderSettings(); UI.showScreen("screen-settings"); G.SettingsUI.select("gameplay"); });
+          await step("story: Settings > Language", () => G.SettingsUI.select("language"));
+          await step("story: Settings > Controls", () => G.SettingsUI.select("controls"));
+          // in a scene: the longest line in this language, the phone, a card, the summary
+          const longest = () => Object.keys(G.STRINGS.en).filter((k) => /^story\.ch1\.d\./.test(k)).map((k) => [k, G.STRINGS.en[k].length + ((G.STRINGS[G.lang] || {})[k] || "").length]).sort((a, b) => b[1] - a[1])[0][0];
+          await step("story: a scene, its longest line", () => {
+            G.save.story = { ch: {} };
+            runTo(() => G.Story.start("ch1", { scene: 1, beat: 0, skip: true }));
+            G.StoryDialogue.clear(); G.StoryDialogue.say([{ who: "min", line: longest() }]);
+          });
+          await step("story: the phone", () => { G.StoryDialogue.clear(); G.StoryPhone.open(); });
+          await step("story: a card", () => { G.StoryPhone.close(); G.Modal.reset(); G.StoryScreen.card(Game, G.Story.run, { id: "flyer", icon: "📰", title: "story.card.flyerTitle", lines: ["story.ch1.flyer"] }); });
+          await step("story: the summary", () => {
+            G.Dialog.close(); G.Modal.reset();
+            const d = { curRight: 41, curWrong: 6, curTime: 3125, collected: ["flyer", "tablet", "shortcut", "fluent", "whistle"], curWords: {} };
+            G.getAllBuiltinWords().slice(0, 14).forEach((p, i) => { d.curWords[G.wordKey(p)] = [i % 3 ? 1 : 0, 1, 0, 0]; });
+            G.StorySummary.show(Game, { ch, id: "ch1", d, test: { correct: 5, n: 6 }, found: ["fluent"], awards: [] });
+          });
+          await step("story: the end", () => { G.StorySummary.close(); Game.quitToMainMenu(); G.Modal.reset(); });
+        } finally { G.CONFIG.story.enabled = en0; }
+      }
     } finally {
       window.alert = realAlert; window.confirm = realConfirm; Game.update = realUpdate;
       G.save = JSON.parse(backup); G.persist();

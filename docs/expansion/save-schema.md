@@ -60,6 +60,7 @@
   - checkpoint เก่าที่ไม่มีฟิลด์เหล่านี้: ไม่มีขั้น ไม่มีการรอ (`G.Checkpoint.apply` และ `G.Forge.restore` ตรวจค่าทุกตัว)
 - `tutorialSeen.forge_scene` (รอบ 6): เคยดูฉากอัปเกรดจนจบแล้ว ครั้งต่อไปกดข้ามได้ · อยู่ในหมวด `flags` เดิม
 - `tutorialSeen.news_<id>` (รอบ 9): อ่านหน้าต่าง "มีอะไรใหม่" ชุด `<id>` แล้ว (`G.CONFIG.whatsNew.id`, ตอนนี้ `news_expansion1`) · ผู้เล่นใหม่ถูกตั้งให้อ่านแล้วโดยไม่แสดง · อยู่ในหมวด `flags` เดิม merge แบบรวมกัน (อ่านฝั่งใดฝั่งหนึ่ง = อ่านแล้ว) · ไม่ต้อง migration
+  - (Story รอบ 12) `tutorialSeen.news_story1`: ชุดของ Story Mode (`G.CONFIG.whatsNew.story.id`) แสดงแทนชุดของอัปเดตเฉพาะตอน Story Mode เปิด (`story.enabled` หรือ `?story=1`) · อ่านแยกจาก `news_expansion1` · กติกาเดียวกัน ไม่ต้อง migration
 - `training` (รอบ 7, `public/js/trainingyard.js`): `{ done, skipped, step, offered, finishedAt }`
   - `step`: checkpoint ของลานฝึก คือขั้นที่เล่นค้างไว้ (0-10) เล่นจบแล้วกลับเป็น 0 · `offered`: เคยถามตอนเปิดเกมครั้งแรกแล้ว (ตอบอะไรก็ตาม หรือผู้เล่นเก่าที่ไม่ต้องถาม) · `skipped`: กดข้าม · `finishedAt`: เวลาเล่นจบ (ms)
   - เซฟเก่าที่ไม่มีคีย์นี้: ยังไม่เล่น ยังไม่ถาม · ค่าที่ผิดถูกแก้ (`step` นอกช่วงถูกบีบเข้า 0-10)

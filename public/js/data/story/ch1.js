@@ -249,7 +249,8 @@ G.STORY_CHAPTERS.ch1 = {
         // ---- 2. the school gate (0:20-0:40): walked in, free to look round; the radio; Sgt. Chai's box
         { wait: { chosen: "beam" }, do: [["black", { on: false, sec: 1.8 }], ["sound", "stop"], ["objective", "story.ch1.s0.obj"], ["hint", "story.hint.look"]] },
         { wait: { time: 1.5 }, cine: "gate", do: [["npc", { id: "beam", follow: true }], ["walk", { x: 27, z: 46, speed: 0.85 }], ["sound", "static"],
-          ["say", [{ who: "radio", line: "story.ch1.d.radio" }]],
+          // (round 12: the broadcast in two lines -- in one it took half a phone's screen)
+          ["say", [{ who: "radio", line: "story.ch1.d.radio" }, { who: "radio", line: "story.ch1.d.radio2" }]],
           ["npc", { id: "chai", walk: [{ x: 7.5, z: 13.5 }, { x: 4.6, z: 11 }, { x: 4.6, z: 7.2 }, { x: 3.6, z: -0.8 }, { x: 2.6, z: -3.6 }], speed: 1.25, then: "hide" }]] },
         { wait: { walked: true }, cine: "gate", do: [["walk", { x: 17, z: 30, speed: 0.85 }]] },
         { wait: { walked: true }, cine: "gate", do: [["walk", { x: 7, z: 14, speed: 0.85 }]] },

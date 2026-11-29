@@ -1145,7 +1145,8 @@ G.STRINGS.zh = {
     "story.ch1.n.cal": "英语水平考试 · 08:30 · 305 教室", "story.ch1.n.ad": "LEXA v2.1——一夜流利，无需学习。",
     "story.ch1.m.beam1": "我昨晚用了 LEXA。别告诉敏老师。", "story.ch1.m.beam2": "我感觉怪怪的……好像单词一直在溜走。",
     "story.ch1.c.what": "你做了什么？", "story.ch1.c.promise": "我们说好的。没有捷径。",
-    "story.ch1.d.radio": "……三个区出现突然失语的病例。症状包括头痛和忘记简单的单词。NeuroLex 表示这与其 LEXA 贴片无关……",
+    "story.ch1.d.radio": "……三个区出现突然失语的病例。症状包括头痛和忘记简单的单词。",
+    "story.ch1.d.radio2": "NeuroLex 表示这与其 LEXA 贴片无关……",
     "story.ch1.d.beamThing": "你带了那个……那个……写字用的东西吗？",
     "story.ch1.c.pencil": "铅笔？", "story.ch1.c.eraser": "橡皮？", "story.ch1.c.ruler": "尺子？",
     "story.ch1.d.beamPencil": "铅笔！对，铅笔。", "story.ch1.d.beamPencilNo": "不，不……铅笔！对，铅笔。",
@@ -1455,6 +1456,23 @@ G.STRINGS.zh = {
       + "<ul><li>游戏会自动在本设备上保存进度的 <b>备份</b>。设置 &gt; 数据：<b>导出</b> 存档为文件（保留它，或转移到其他设备）、<b>导入</b> 存档、恢复到某个备份，或重新开始</li>"
       + "<li><b>报告错误</b>：<b>F8</b>、暂停菜单或下方按钮。报告（发生了什么、游戏状态、可选的截图）会保存为文件，由你自己发送：游戏不会自行发送任何内容</li>"
       + "<li>当意思或例句看起来有误时，用单词卡或解释上的旗子 <b>报告单词</b>。设置 &gt; 帮助 会保留你标记的单词，可随时导出。单词不会被自动修改</li></ul>",
+    "news.storyTitle": "新内容：剧情模式", "news.storyIntro": "Lost for Words 第 1 章“Escape the School”：约 50 分钟的故事，用你学的单词讲述。",
+    "news.storyCh1.t": "第 1 章：Escape the School", "news.storyCh1.d": "考试日变成了丧尸爆发。和敏老师与同学们一起，从 305 教室逃到校门：8 个场景、2 个首领，每个场景结束都会存档。在“剧情”标签页。",
+    "news.storyLens.t": "LexiLens 与单词", "news.storyLens.d": "由 LEXA 的眼镜来提问单词。本章单词会出现三次：在故事中看到、被提问、再复习。每个答案都像关卡中一样计入记忆盒。",
+    "news.storyLevel.t": "两种难度", "news.storyLevel.d": "战斗（剧情、普通、困难）与语言（入门、IELTS 5.5、IELTS 7+）分开设置：在章节窗口或 设置 > 玩法 中。",
+    "news.storyAssist.t": "LEXA 辅助", "news.storyAssist.d": "按 {assist} 或 💡 按钮去掉一个错误答案。借助它答出的单词，记忆盒保持不变。",
+    "news.storyFind.t": "收集品与金色单词", "news.storyFind.d": "14 件物品等你寻找，其中有 4 个闪着金光的金色单词。本章的笔记本会记下它们，还有 6 项成就可以达成。",
+    "news.storyReward.t": "枪械奖励", "news.storyReward.d": "通关本章获得 Exam Day 手枪皮肤；集齐 14 件获得 LexiLens 挂饰，可挂在任何枪上。",
+    "howto.body4": "<h3>剧情模式</h3>"
+      + "<ul><li><b>Lost for Words</b> 第 1 章“Escape the School”：约 50 分钟的故事，包括序章和 8 个场景，从<b>剧情</b>标签页开始。每个场景结束时（以及场景中的少数位置）游戏会存档，<b>继续</b>会带你回到那里。看过一次后可以跳过序章</li>"
+      + "<li>本章单词会出现三次：在故事中看到、被提问、再复习。每组单词大多来自本章，其余是你到期要复习的词，每个答案都像关卡中一样计入<b>记忆盒</b>。点按台词中带虚线的单词可查看词卡</li>"
+      + "<li><b>T</b> 手机（消息、指路），<b>L</b> 手电筒，<b>E</b> 使用物品（有些要按住）。按住<b>空格</b>可跳过已经看过的过场部分。手柄上方向键上是手机、下是手电筒；触屏上使用手机和手电筒按钮</li></ul>"
+      + "<h3>难度与 LEXA 辅助</h3>"
+      + "<ul><li><b>战斗</b>（剧情、普通、困难）：你受到的伤害、出现的丧尸数量、找到的弹药。<b>语言</b>（入门、IELTS 5.5、IELTS 7+）：用你的语言给出释义，或英文定义和例句；形近的干扰答案；章末测验和字幕。在章节窗口或 设置 &gt; 玩法 中设置，章节中途也能更改</li>"
+      + "<li><b>LEXA 辅助</b>（<b>H</b>、💡 按钮或手柄方向键右）去掉一个错误答案，但不会去掉最后一个。借助它答出的单词留在原来的记忆盒，这一次游玩本章也拿不到“没有捷径”成就</li></ul>"
+      + "<h3>收集品与奖励</h3>"
+      + "<ul><li>14 件物品等你寻找，分三类：证据、回忆和 4 个闪着金光的<b>金色单词</b>。本章的<b>笔记本</b>记下你找到的东西，并告诉你其余的在哪个场景</li>"
+      + "<li>6 项成就。通关本章解锁 <b>Exam Day</b> 手枪皮肤；集齐 14 件解锁 <b>LexiLens 挂饰</b>，可挂在任何枪上（军械库）</li></ul>",
     "skin.factory": "出厂", "skin.blackSteel": "黑与钢", "skin.woodSteel": "木与钢", "skin.blackFde": "黑与沙色", "skin.silverBlack": "银与黑",
     "skin.odBlack": "橄榄绿与黑", "skin.whiteBlack": "白与黑", "skin.gunmetalBrown": "枪灰与棕", "skin.darkLens": "黑与蓝镜",
     "skin.lexicon": "词典", "skin.scholarGold": "学者金", "skin.level1": "校园色", "skin.level2": "病房白", "skin.level3": "地堡灰", "skin.camo": "{topic}迷彩",

@@ -1177,7 +1177,8 @@ G.STRINGS = {
     "story.ch1.n.cal": "English Proficiency Test · 08:30 · Room 305", "story.ch1.n.ad": "LEXA v2.1 — Fluent by morning. No study needed.",
     "story.ch1.m.beam1": "I used LEXA last night. Don't tell Kru Min.", "story.ch1.m.beam2": "I feel weird... like words keep slipping away.",
     "story.ch1.c.what": "You did WHAT?", "story.ch1.c.promise": "We promised. No shortcuts.",
-    "story.ch1.d.radio": "...cases of sudden speech loss in three districts. Symptoms include headaches and forgetting simple words. NeuroLex says there is no link to its LEXA patch...",
+    "story.ch1.d.radio": "...cases of sudden speech loss in three districts. Symptoms include headaches and forgetting simple words.",
+    "story.ch1.d.radio2": "NeuroLex says there is no link to its LEXA patch...",
     "story.ch1.d.beamThing": "Did you bring the... the thing... for writing?",
     "story.ch1.c.pencil": "A pencil?", "story.ch1.c.eraser": "An eraser?", "story.ch1.c.ruler": "A ruler?",
     "story.ch1.d.beamPencil": "Pencil! Right. Pencil.", "story.ch1.d.beamPencilNo": "No, no... pencil! Right. Pencil.",
@@ -1493,6 +1494,26 @@ G.STRINGS = {
       + "<ul><li>The game keeps <b>backups</b> of your progress on this device by itself. Settings &gt; Data: <b>export</b> your save to a file (keep it, or move it to another device), <b>import</b> one, go back to a backup, or start over</li>"
       + "<li><b>Report a bug</b>: <b>F8</b>, the pause menu or the button below. The report (what happened, the game's state, a screenshot if you want) is saved as a file for you to send: the game sends nothing by itself</li>"
       + "<li><b>Report a word</b> with the flag on its card or explanation when a meaning or an example looks wrong. Settings &gt; Help keeps the words you flagged, ready to export. No word is changed automatically</li></ul>",
+    // ---- (story series, round 12) the "What's new" notes of Story Mode (G.CONFIG.whatsNew.story: they take
+    // the place of the notes above while Story Mode is on) and its part of How to Play (howto.body4, shown
+    // only then too) ----
+    "news.storyTitle": "New: Story Mode", "news.storyIntro": "Lost for Words, Chapter 1 \"Escape the School\": a story of about 50 minutes, told with the words you learn.",
+    "news.storyCh1.t": "Chapter 1: Escape the School", "news.storyCh1.d": "Exam day turns into an outbreak. Get from Room 305 to the school gate with Kru Min and your classmates: 8 scenes, two bosses, a checkpoint at the end of every scene. In the Story tab.",
+    "news.storyLens.t": "LexiLens and its words", "news.storyLens.d": "LEXA's glasses ask the words. A chapter word comes back three times: in the story, as a question, then in review. Every answer counts in your memory boxes, as in a level.",
+    "news.storyLevel.t": "Two kinds of difficulty", "news.storyLevel.d": "Combat (Story, Normal, Hard) and language (Beginner, IELTS 5.5, IELTS 7+), set apart in the chapter's window or Settings > Gameplay.",
+    "news.storyAssist.t": "LEXA Assist", "news.storyAssist.d": "{assist} or the 💡 button takes one wrong answer away. An answer given with it leaves the word's memory box where it is.",
+    "news.storyFind.t": "Collectibles and golden words", "news.storyFind.d": "14 things to find, four of them golden words that sparkle in gold. The chapter's Notebook keeps them, and there are six achievements to win.",
+    "news.storyReward.t": "Rewards for your guns", "news.storyReward.d": "Finish the chapter for the Exam Day pistol skin; find all 14 for the LexiLens charm, which hangs on any gun.",
+    "howto.body4": "<h3>Story Mode</h3>"
+      + "<ul><li><b>Lost for Words</b>, Chapter 1 \"Escape the School\": a story of about 50 minutes, a prologue and 8 scenes, from the <b>Story</b> tab. The game saves at the end of every scene (and at a few points inside one): <b>Continue</b> takes you back there. The prologue can be skipped once you have seen it</li>"
+      + "<li>The chapter's words come back three times: seen in the story, asked, then reviewed. Most of a group's words are the chapter's, the rest are words due in your review, and every answer counts in your <b>memory boxes</b> as in a level. Tap a dotted word in a line to see its card</li>"
+      + "<li><b>T</b> phone (messages, directions), <b>L</b> flashlight, <b>E</b> to use things (some are held). Hold <b>Space</b> to skip a part of a cutscene you have already seen. On a controller the D-pad's up is the phone and down the flashlight; on touch, the phone and flashlight buttons</li></ul>"
+      + "<h3>Difficulty and LEXA Assist</h3>"
+      + "<ul><li><b>Combat</b> (Story, Normal, Hard): the damage you take, how many zombies come, the ammo you find. <b>Language</b> (Beginner, IELTS 5.5, IELTS 7+): meanings in your language or English definitions and sentences, look-alike answers, the end-of-chapter test and the subtitles. Set them in the chapter's window or Settings &gt; Gameplay, even mid-chapter</li>"
+      + "<li><b>LEXA Assist</b> (<b>H</b>, the 💡 button or the controller's D-pad right) takes one wrong answer away, never the last one. A word answered with it stays in its box, and that play of the chapter loses the No Shortcuts achievement</li></ul>"
+      + "<h3>Collectibles and rewards</h3>"
+      + "<ul><li>14 things to find, in three kinds: evidence, memories and four <b>golden words</b> that sparkle in gold. The chapter's <b>Notebook</b> keeps what you found and says in which scene the others are</li>"
+      + "<li>Six achievements. Finishing the chapter unlocks the <b>Exam Day</b> pistol skin; all 14 found unlock the <b>LexiLens charm</b> for any gun (Armory)</li></ul>",
     "skin.factory": "Factory", "skin.blackSteel": "Black & Steel", "skin.woodSteel": "Wood & Steel", "skin.blackFde": "Black & Tan", "skin.silverBlack": "Silver & Black",
     "skin.odBlack": "Olive & Black", "skin.whiteBlack": "White & Black", "skin.gunmetalBrown": "Gunmetal & Brown", "skin.darkLens": "Black & Blue Lens",
     "skin.lexicon": "Lexicon", "skin.scholarGold": "Scholar Gold", "skin.level1": "School Colours", "skin.level2": "Ward White", "skin.level3": "Bunker Grey", "skin.camo": "{topic} Camo",
