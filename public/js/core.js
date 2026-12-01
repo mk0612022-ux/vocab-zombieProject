@@ -624,11 +624,17 @@ G.touchFeedback = function (el, strong) {
   setTimeout(() => s.remove(), 600);
   try { if (navigator.vibrate) navigator.vibrate(strong ? 12 : 7); } catch (e) { /* not allowed here */ }
 };
+// (2026-11-30 bugfix, B1) what the device can do decides, never its name alone -- and an iPad asking for the desktop
+// site (Safari's default: a Mac's user agent, but touch points) is a handheld at any width (a wide iPad on an external
+// screen too). G.handheldFrom takes the facts, so the rule can be tested with any device's
+G.handheldFrom = function (e) {
+  const tp = e.touchPoints || 0;
+  const ipadDesktop = /Macintosh/.test(e.ua || "") && tp > 1;
+  return !!((e.coarse && e.noHover) || (tp > 1 && (e.width || 0) < 1400) || ipadDesktop);
+};
 G.isHandheld = function () {
-  const coarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
-  const noHover = window.matchMedia && window.matchMedia("(hover: none)").matches;
-  const touchPoints = (navigator.maxTouchPoints || 0) > 1;
-  return !!((coarse && noHover) || (touchPoints && window.innerWidth < 1400));
+  const mm = (q) => !!(window.matchMedia && window.matchMedia(q).matches);
+  return G.handheldFrom({ coarse: mm("(pointer: coarse)"), noHover: mm("(hover: none)"), touchPoints: navigator.maxTouchPoints || 0, width: window.innerWidth, ua: navigator.userAgent || "" });
 };
 
 G.Input = {
