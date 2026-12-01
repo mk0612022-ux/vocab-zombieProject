@@ -804,6 +804,12 @@ G.STRINGS = {
     "pause.title": "Paused",
     "pause.resume": "Resume",
     "pause.tutorial": "Restart Tutorial",
+    // (2026-11-30 bugfix, B8) Story Mode's pause menu
+    "pause.storyCheckpoint": "Back to the last checkpoint", "pause.storyCheckpointQ": "Go back to the last checkpoint?",
+    "pause.storyQuitQ": "Leave the chapter?", "pause.storyQuitText": "What you did since the last checkpoint will be lost.",
+    // (2026-11-30 bugfix, B7) js/perfoffer.js
+    "perf.offer": "The game is running slowly here (about {fps} FPS). Lower the graphics to {q}?", "perf.lower": "Lower", "perf.keep": "Keep",
+    "gl.lost": "The graphics stopped for a moment. Waiting for them to come back… or reload.", "gl.reload": "Reload",
     "pause.perks": "Perks",
     "pause.noPerks": "No perks yet — the shop sells four new ones between every wave.",
     "pause.perkHint": "Point at, tap or select a perk to see what it does.",

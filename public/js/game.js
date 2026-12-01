@@ -2289,6 +2289,12 @@ G.Game = {
     ["btn-pause-vocablog", "btn-pause-weaponlog", "btn-pause-journal", "btn-pause-tutorial"].forEach((id) => { const b = G.UI.el(id); if (b) b.classList.toggle("hidden", tr); });
     const sk = G.UI.el("btn-pause-skiptrain");
     if (sk) sk.classList.toggle("hidden", !tr);
+    // (2026-11-30 bugfix, B8) Story Mode: not the campaign's tutorial and journal (a chapter has its own notebook),
+    // and "back to the last checkpoint" when the chapter has one
+    const st = this.mode === "story";
+    if (st) ["btn-pause-journal", "btn-pause-tutorial"].forEach((id) => { const b = G.UI.el(id); if (b) b.classList.add("hidden"); });
+    const cpb = G.UI.el("btn-pause-storycp"), sid = st && this.level && this.level.story;
+    if (cpb) cpb.classList.toggle("hidden", !(sid && G.Story && G.Story.data(sid).cp));
     G.UI.showScreen("screen-pause");
   },
   resume() {

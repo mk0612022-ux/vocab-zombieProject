@@ -560,7 +560,14 @@ G.UI = {
     };
     this.el("btn-pause-settings").onclick = () => { this._settingsReturn = "screen-pause"; this.renderSettings(); this.showScreen("screen-settings"); };
     this.el("btn-pause-report").onclick = () => G.BugReport.open();
-    this.el("btn-pause-mainmenu").onclick = () => G.Game.quitToMainMenu();
+    // (2026-11-30 bugfix, B8) in Story Mode the Main Menu asks first: what was done since the last checkpoint is lost
+    this.el("btn-pause-mainmenu").onclick = () => {
+      if (G.Game.mode !== "story") { G.Game.quitToMainMenu(); return; }
+      G.Dialog.confirm({ icon: "🚪", title: G.T("pause.storyQuitQ"), text: G.T("pause.storyQuitText") }, () => G.Game.quitToMainMenu());
+    };
+    // ...and back to the chapter's last checkpoint, asked first too (js/game.js retry: Story Mode's checkpoint)
+    const scp = this.el("btn-pause-storycp");
+    if (scp) scp.onclick = () => G.Dialog.confirm({ icon: "💾", title: G.T("pause.storyCheckpointQ"), text: G.T("pause.storyQuitText") }, () => { G.Game.resume(); G.Game.retry(); });
     // (expansion, round 7) the Training Yard: skip the rest of it (asked first)
     this.el("btn-pause-skiptrain").onclick = () => { if (G.TrainingYard) G.TrainingYard.skip(); };
   },
