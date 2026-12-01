@@ -7,6 +7,9 @@ if (G.save) { G.save.training = Object.assign({}, G.save.training, { offered: tr
 // Main Menu would open it; closed if it is up already. Round 38 shows it as it needs.)
 // (story round 12: every set of notes -- Story Mode's come up whenever a suite turns Story Mode on)
 if (G.save && G.WhatsNew) { const seen = {}; (G.WhatsNew.keys ? G.WhatsNew.keys() : [G.WhatsNew.key()]).forEach((k) => { seen[k] = true; }); G.save.tutorialSeen = Object.assign({}, G.save.tutorialSeen, seen); G.persist(true); if (G.Dialog && G.Dialog.isOpen()) G.Dialog.close(); }
+// (2026-11-30 bugfix: this browser draws on the CPU, a few frames a second -- the slow-game offer, js/perfoffer.js,
+// is kept from popping up over the suites; tools/round51-test.js tries it as it needs)
+if (G.CONFIG.perfOffer) G.CONFIG.perfOffer.sec = 1e9;
 if (G.MainMenu && G.MainMenu.visible()) G.MainMenu.toLobby();
 await new Promise((r) => setTimeout(r, 900));
 if (G.Modal.isOpen && G.Modal.isOpen("brightness")) G.BrightnessCal.ok();

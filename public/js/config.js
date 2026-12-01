@@ -329,6 +329,9 @@ G.CONFIG = {
   // (2026-11-30 bugfix) a pause that is not the player's own (a desktop's view lock lost) is refused for this
   // long after a resume -- js/game.js pause(reason)
   pause: { resumeGuardMs: 500 },
+  // (2026-11-30 bugfix, B7) js/perfoffer.js: under minFps for `sec` seconds of play at Medium or above, once a
+  // session, a card offers the next level down for showSec seconds (nothing changes unless the player taps it)
+  perfOffer: { minFps: 40, sec: 10, showSec: 14 },
   // (expansion, round 2) what the game keeps for a bug report (js/diag.js, js/bugreport.js)
   diag: {
     logs: 200,                      // console lines kept

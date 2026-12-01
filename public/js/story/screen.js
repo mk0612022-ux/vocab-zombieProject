@@ -45,9 +45,14 @@ G.StoryScreen = (function () {
     return e;
   }
   // ---------------- black ----------------
+  // (2026-11-30 bugfix, B7) the black fully over the screen -- on, its fade done: the 3D view under it need not be
+  // drawn (js/game.js loop; an iPad's black screen still drew every frame)
+  let blackFullAt = Infinity;
+  function opaque() { return !!(black && black.classList.contains("on")) && performance.now() >= blackFullAt; }
   function setBlack(o) {
     o = typeof o === "object" && o ? o : { on: !!o };
     if (!black) black = el("story-black", "story-black");
+    blackFullAt = o.on ? performance.now() + (o.sec != null ? o.sec : (C().fadeSec || 1.2)) * 1000 + 100 : Infinity;
     black.style.transitionDuration = (o.sec != null ? o.sec : (C().fadeSec || 1.2)) + "s";
     if (o.on) { black.classList.remove("hidden"); void black.offsetWidth; black.classList.add("on"); }
     else { black.classList.remove("on"); clearTimeout(black._t); black._t = setTimeout(() => { if (!black.classList.contains("on")) black.classList.add("hidden"); }, (o.sec != null ? o.sec : 1.2) * 1000 + 50); }
@@ -420,6 +425,7 @@ G.StoryScreen = (function () {
   function reset() {
     loops = {};
     if (black) { black.classList.remove("on"); black.classList.add("hidden"); }
+    blackFullAt = Infinity;
     document.body.classList.remove("story-black-on");
     if (title) title.classList.add("hidden");
     if (hint) hint.classList.add("hidden");
@@ -429,7 +435,7 @@ G.StoryScreen = (function () {
     hintT = 0; titleT = 0; objKey = null; timerT = 0; timerKey = null; thuds = [];
   }
 
-  return { setBlack, showTitle, setHint, sound, thud, shake, card, planSvg, stopLoop, update, reset, setTimer, timerHold, thudAt, glass, WEST, CHIME_STEP,
+  return { setBlack, opaque, showTitle, setHint, sound, thud, shake, card, planSvg, stopLoop, update, reset, setTimer, timerHold, thudAt, glass, WEST, CHIME_STEP,
     get state() { return { black: !!(black && black.classList.contains("on")), title: titleT > 0, hint: hintT > 0 ? (hint && hint.textContent) : "", loops: Object.keys(loops),
       timer: timerKey ? Math.ceil(timerT) : 0 }; } };
 })();

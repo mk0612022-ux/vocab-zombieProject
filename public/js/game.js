@@ -109,6 +109,21 @@ G.Game = {
     this.renderer.setPixelRatio(this.pixelRatio());
     this.renderer.setSize(window.innerWidth, window.innerHeight);
     this.renderer.shadowMap.enabled = q === "high" || q === "vhigh";
+    // (2026-11-30 bugfix, B7) the graphics context lost (a tablet short of memory, the GPU reset): not a silent black
+    // screen -- the game pauses, a line says what happened with a Reload button, nothing is drawn until it comes back
+    canvas.addEventListener("webglcontextlost", (e) => {
+      e.preventDefault();                                   // (allows the browser to give it back)
+      this._glLost = true;
+      if (G.Diag) G.Diag.addError("webgl", "WebGL context lost", "", "game.js");
+      if (G.Bus) G.Bus.emit("game:glLost", {});
+      if (this.state === "GAMEPLAY" && !this.paused) this.pause("gl");
+      if (G.PerfOffer) G.PerfOffer.glNotice(true);
+    });
+    canvas.addEventListener("webglcontextrestored", () => {
+      this._glLost = false;
+      if (G.Bus) G.Bus.emit("game:glRestored", {});
+      if (G.PerfOffer) G.PerfOffer.glNotice(false);
+    });
     // (visual series) the frame's film, the shared shader values, the zombies' material
     if (G.Visuals) G.Visuals.init(this);
     this.camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 200);
@@ -2317,6 +2332,7 @@ G.Game = {
   // ---------------- Update loop ----------------
   update(dt) {
     const realDt = dt;
+    if (G.PerfOffer) G.PerfOffer.update(this, realDt);          // (2026-11-30, B7: a slow game offered a lower level, once)
     // (timeScale: the Weapon Lab's slow motion, ?lab=weapons)
     dt *= G.save.settings.gameSpeed * (this.timeScale || 1);
     // (overhaul, round 3) the sound follows the game's state: paused, the
@@ -3798,7 +3814,10 @@ G.Game = {
     // (expansion, round 1) time played: a level, the shop, the word screens
     if ((this.state === "GAMEPLAY" && !this.paused) || this.state === "SHOP" || G.Modal.isOpen("practice")) G.save.meta.playSec += delta;
 
-    if (this.scene && this.camera) { if (!(D && D.noRender)) { this.renderFrame(); G.Diag.drawn(this.renderer); } }
+    // (2026-11-30 bugfix, B7) nothing drawn while the graphics context is lost, nor under Story Mode's black
+    // screen once it covers everything (not while paused: the black eases off over the pause menu)
+    const under = this.mode === "story" && !this.paused && G.StoryScreen && G.StoryScreen.opaque && G.StoryScreen.opaque();
+    if (this.scene && this.camera) { if (!(D && D.noRender) && !this._glLost && !under) { this.renderFrame(); G.Diag.drawn(this.renderer); } }
     // (overhaul, round 5) no level: the Main Menu's own scene, while it is in view
     else if (G.MainMenu && !(D && D.noRender)) G.MainMenu.frame(delta);
   },
