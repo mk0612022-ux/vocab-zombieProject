@@ -224,6 +224,16 @@ G.Round51Test = (function () {
         const vis = (id) => shown($(id));
         ok("D Story Mode's pause menu: no campaign tutorial, no journal (a chapter has its notebook)", vis("btn-resume") && !vis("btn-pause-tutorial") && !vis("btn-pause-journal"));
         ok("D ...no checkpoint yet: no \"back to the last checkpoint\"", !vis("btn-pause-storycp"));
+        // (BUG-011, the monkey test's finding: the logs opened from Story Mode's pause menu)
+        const errsD = errs.length;
+        $("btn-pause-vocablog").click();
+        ok("D the Vocabulary Log from Story Mode's pause menu: open, the first level's words (where Chapter 1 is), no error",
+          G.UI._currentScreen === "screen-vocablog" && document.querySelectorAll("#vocablog-content .vocab-item").length > 50 && !!document.querySelector('#vocablog-tabs .tab-btn.active[data-id="1"]') && errs.length === errsD, (errs.slice(errsD)[0] || G.UI._currentScreen));
+        $("btn-vocablog-back").click();
+        $("btn-pause-weaponlog").click();
+        ok("D ...the Weapon Log too: open, guns listed", G.UI._currentScreen === "screen-weaponlog" && document.querySelectorAll("#weaponlog-content .weaponlog-card").length > 5 && errs.length === errsD, G.UI._currentScreen);
+        $("btn-weaponlog-back").click();
+        ok("D ...back to the pause menu each time", G.UI._currentScreen === "screen-pause" && g.paused);
         g.resume(); settle();
         S.data("ch1").cp = { scene: 1, beat: 0, hp: 100, guns: [], ammo: {}, flags: ["read:beam", "chose:beam"] };
         g.pause("user");
@@ -400,6 +410,15 @@ G.Round51Test = (function () {
         const TALL = [".codex-box", ".hud-challenge-box", ".learn-box", ".boot-panel", ".home-menu", ".story-pa", ".story-pick", ".story-summary", ".story-notebook"];
         const noDvh = TALL.filter((sel) => !rules.some((r) => r.selectorText.split(",").map((s) => s.trim()).includes(sel) && /dvh/.test(r.style.maxHeight)));
         ok("I the tall boxes' height within what is on screen: 100dvh after 100vh (Safari's toolbar; a browser without dvh keeps vh)", CSS.supports("height", "1dvh") ? noDvh.length === 0 : true, noDvh.join(" "));
+        // (BUG-010) How to Play: longer than the screen, its Back in reach as it opens (the soft-lock check's finding)
+        quit();
+        G.UI.showScreen("screen-howtoplay");
+        await wait(260);
+        const hb = $("btn-howtoplay-back"), howto = $("screen-howtoplay");
+        ok("I How to Play: longer than the screen (" + howto.scrollHeight + " > " + howto.clientHeight + "), its Back reached by a tap as it opens, and after scrolling to the end",
+          howto.scrollHeight > howto.clientHeight && tappable(hb) && (() => { howto.scrollTop = howto.scrollHeight; return tappable(hb); })(), howto.scrollHeight + "/" + howto.clientHeight);
+        howto.scrollTop = 0;
+        G.UI.menuOrigin = "lobby"; G.UI.goToMainMenu();
       }
 
       // ================= J: the graphics context lost and given back =================

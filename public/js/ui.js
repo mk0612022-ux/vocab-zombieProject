@@ -297,6 +297,10 @@ G.UI = {
     th.addEventListener("touchstart", showThai, { passive: false });
   },
   renderVocabLog(levelId) {
+    // (2026-11-30 bugfix, BUG-011: a Story Mode run has a level of its own -- "story_ch1", not one of the campaign's --
+    // and the pause menu's Vocabulary Log threw on it and never opened: the first level's list instead, where
+    // Chapter 1 takes place)
+    if (!G.getLevel(levelId)) levelId = G.LEVELS[0].id;
     this._vocabLogLevel = levelId;
     const tabs = this.el("vocablog-tabs");
     tabs.innerHTML = G.LEVELS.map((l) => `<div class="tab-btn ${l.id === levelId ? "active" : ""}" data-id="${l.id}">${G.T("common.levelNamed", { n: l.id, name: l.name })}</div>`).join("");
@@ -339,6 +343,7 @@ G.UI = {
     this.el("btn-weaponlog-back").onclick = () => this.showScreen(this._logReturnScreen || "screen-mainmenu");
   },
   renderWeaponLog(levelId) {
+    if (!G.getLevel(levelId)) levelId = G.LEVELS[0].id;     // (BUG-011: Story Mode's level -- an empty log before)
     this._weaponLogLevel = levelId;
     const tabs = this.el("weaponlog-tabs");
     tabs.innerHTML = G.LEVELS.map((l) => `<div class="tab-btn ${l.id === levelId ? "active" : ""}" data-id="${l.id}">${G.T("common.levelNamed", { n: l.id, name: l.name })}</div>`).join("");
