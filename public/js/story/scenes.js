@@ -450,7 +450,9 @@ G.StoryScenes = (function () {
       const b = run.scene.beats[run.beatI];
       const skipping = !!(b && run.skipping && b.cine === run.skipping);
       if (run.skipping && !skipping) run.skipping = null;
-      if (!b || !met(game, run, b.wait, skipping)) break;
+      // (2026-11-30: forceNext -- a beat taken as met: ?debug=1's skipBeat, js/debughook.js)
+      if (!b || !(run.forceNext || met(game, run, b.wait, skipping))) break;
+      run.forceNext = false;
       run.beatI++; run.beatT = 0;
       (b.do || []).forEach((a) => act(game, run, a));
       if (skipping) { G.StoryDialogue.clear(); G.StoryCam.finish(game); }
@@ -459,6 +461,7 @@ G.StoryScenes = (function () {
       if (settle(game, run)) return;
     }
     if (!run.over) rules(game, run, dt);
+    if (!run.over) watchdog(game, run, dt);
     // (decision D11) a wrong shot's speed-up (+25%, js/game.js) ends with the
     // group it happened in: the moment a group is cleared, whoever is still
     // standing (another group) is back to normal speed
@@ -468,6 +471,57 @@ G.StoryScenes = (function () {
       game.zombies.forEach((z) => { if (z.alive) z.speedMultiplier = 1; });
     });
   }
+  // ---------------- (2026-11-30 bugfix, BUG-001) never stuck on a black screen ----------------
+  // A beat that waits for the player -- a conversation read, a question answered -- while the screen is black: the
+  // player may not see how (on an iPad the phone's button lay under the black, its notifications gone: "stuck at the
+  // alarm clock, a black screen"). After `hintSec` of game time with nothing done, a button over the black does it;
+  // after `actSec` it is done for them -- the conversation opened on the phone, the question asked again -- and
+  // "story:watchdog" goes on the Bus (a bug report's last events). Game time: not while paused, and the clock
+  // stands still while a window is open (the player has something in front of them).
+  const WD = () => G.CONFIG.story.watchdog || { hintSec: 6, actSec: 10 };
+  let wdEl = null;
+  // what the beat now running waits for (null: none, or no run)
+  function waiting(run) {
+    const b = run && run.scene && run.scene.beats ? run.scene.beats[run.beatI] : null;
+    return (b && b.wait) || null;
+  }
+  const wdKind = (w) => (!w ? null : w.read ? "read" : w.chosen ? "chosen" : null);
+  function wdButton(kind) {
+    if (!kind) { if (wdEl) wdEl.classList.add("hidden"); return; }
+    if (!wdEl) {
+      wdEl = document.createElement("button");
+      wdEl.type = "button"; wdEl.id = "story-wd"; wdEl.className = "story-wd hidden";
+      wdEl.addEventListener("click", () => { const r = G.Story && G.Story.run; if (r && r.wd && G.Game) wdResolve(G.Game, r, "tap"); });
+      document.body.appendChild(wdEl);
+    }
+    wdEl.textContent = T(kind === "read" ? "story.wd.phone" : "story.wd.answer");
+    wdEl.classList.remove("hidden");
+  }
+  function wdResolve(game, run, how) {
+    const w = waiting(run), kind = wdKind(w);
+    wdButton(null);
+    if (!kind || !run.wd) return;
+    run.wd.n = (run.wd.n || 0) + 1; run.wd.done = true; run.wd.t = 0; run.wd.shown = false;
+    if (G.Bus) G.Bus.emit("story:watchdog", { scene: run.scene.id, beat: run.beatI, kind, how });
+    if (kind === "read") { if (G.StoryPhone) G.StoryPhone.open(w.read); return; }
+    // (a question no longer on the screen: asked again -- the ask with that id, in this beat or one before it)
+    if (G.Dialog && G.Dialog.isOpen()) return;
+    for (let i = run.beatI; i >= 0; i--) {
+      const a = (((run.scene.beats[i] || {}).do) || []).find((x) => x[0] === "ask" && x[1] && String(x[1].id) === String(w.chosen));
+      if (a) { ask(game, run, a[1]); return; }
+    }
+  }
+  function watchdog(game, run, dt) {
+    const w = waiting(run), kind = wdKind(w), key = run.sceneI + ":" + run.beatI;
+    if (!run.wd || run.wd.key !== key) run.wd = { key, kind, t: 0, shown: false, done: false, n: 0 };
+    const S = G.StoryScreen, black = !!(S && S.state.black);
+    if (!kind || !black || (G.Modal && G.Modal.isOpen())) { if (run.wd.shown) { run.wd.shown = false; wdButton(null); } return; }
+    run.wd.t += dt;
+    if (!run.wd.shown && run.wd.t >= WD().hintSec) { run.wd.shown = true; wdButton(kind); }
+    if (run.wd.t >= WD().actSec) wdResolve(game, run, "auto");
+  }
+  function wdReset() { wdButton(null); }
+
   // ---------------- a scene's rules (round 6) ----------------
   // beside the beats: what the player may come to in any order -- a room off the way, a
   // locker, a door tried too early, a hint once a minute has gone by. Each fires once.
@@ -507,5 +561,5 @@ G.StoryScenes = (function () {
   // (round 9: the announcement and the hold with them; "fell:<id>" -- who fell, for an achievement -- stays)
   const LOCAL = /^(x|on|used|tried|card|quiz|qte|lock|lockwrong|lockopen|pushed|pick|picked|pickwrong|boss|pa|pawrong|hold):/;
   function prune(run) { Array.from(run.flags).forEach((f) => { if (LOCAL.test(f)) run.flags.delete(f); }); }
-  return { inZone, met, points, spawn, aimAt, act, objectiveAt, enter, update, canSkip, skip, seenKey };
+  return { inZone, met, points, spawn, aimAt, act, objectiveAt, enter, update, canSkip, skip, seenKey, waiting, wdReset };
 })();

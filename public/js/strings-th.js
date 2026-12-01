@@ -1333,6 +1333,7 @@ G.STRINGS.th = {
     "story.fail.min.title": "ครูมินไม่รอด", "story.fail.min.text": "ช่วยพยุงเธอไม่ทัน ลองใหม่จากจุดเซฟล่าสุด",
     "cap.extinguisher": "ถังดับเพลิง",
     // ---- (story series, round 11) LEXA Assist, the two difficulty axes, the notebook, the rewards, the achievements ----
+    "story.wd.phone": "📱 เปิดโทรศัพท์", "story.wd.answer": "💬 ตอบ",
     "story.assist.btn": "LEXA Assist", "story.assist.title": "LEXA Assist: ตัดคำตอบผิดออก 1 ตัว (ข้อนี้จะไม่ขยับกล่องความจำของคำ)",
     "story.assist.sys": "LEXA ASSIST: ตัดคำตอบผิดออก 1 ตัว (ข้อนี้กล่องไม่ขยับ)", "story.assist.sysShort": "LEXA ASSIST: ตัดคำตอบผิดออก 1 ตัว",
     "key.assist": "LEXA Assist (Story Mode)",

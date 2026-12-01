@@ -1370,6 +1370,8 @@ G.STRINGS = {
     "cap.extinguisher": "Fire extinguisher",
     // ---- (story series, round 11) LEXA Assist, the two difficulty axes, the notebook, the rewards, the achievements,
     // the last collectibles (the flyer's, the tablet's and the golden words' lines drafted) ----
+    // (2026-11-30 bugfix) the button over a black screen when a beat waits for the player (js/story/scenes.js watchdog)
+    "story.wd.phone": "📱 Open the phone", "story.wd.answer": "💬 Answer",
     "story.assist.btn": "LEXA Assist", "story.assist.title": "LEXA Assist: take away one wrong answer (this answer won't move the word's memory box)",
     "story.assist.sys": "LEXA ASSIST: one wrong answer removed (no box move).", "story.assist.sysShort": "LEXA ASSIST: one wrong answer removed.",
     "key.assist": "LEXA Assist (Story Mode)",

@@ -719,6 +719,10 @@ G.CONFIG = {
     floorHp: 1,
     resetSpeed: true,
     dialogue: { minSec: 2.2, perChar: 0.05, maxSec: 9, fast: 4, tapSec: 0.25, holdSkip: 1.2, gapSec: 0.2, voiceSec: 1.1, voiceChar: 0.075 },
+    // (2026-11-30 bugfix) a beat waiting for the player while the screen is black -- a conversation to read, a
+    // question to answer (js/story/scenes.js watchdog): after hintSec of game time a button over the black does
+    // it, after actSec it is done for them (the phone opened at that conversation, the question asked again)
+    watchdog: { hintSec: 6, actSec: 10 },
     phone: { toastSec: 4.5, torch: { color: 0xfff1d6, intensity: 1.7, distance: 26, angle: 0.48, penumbra: 0.65, decay: 1.4 } },
     lens: { sysSec: 3.2, correctSec: 1.5, bootSec: 0.9 },
     cam: { lookSec: 1.2, seatDrop: 0.48, fallDrop: 1.05 },

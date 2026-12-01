@@ -1333,6 +1333,7 @@ G.STRINGS.zh = {
     "story.fail.min.title": "敏老师没能挺过来", "story.fail.min.text": "没有及时扶起她。从上一个检查点再试一次。",
     "cap.extinguisher": "灭火器",
     // ---- (story series, round 11) LEXA Assist, the two difficulty axes, the notebook, the rewards, the achievements ----
+    "story.wd.phone": "📱 打开手机", "story.wd.answer": "💬 回答",
     "story.assist.btn": "LEXA 辅助", "story.assist.title": "LEXA 辅助：去掉一个错误答案（这一题不会让该词的记忆盒升级）",
     "story.assist.sys": "LEXA 辅助：已去掉一个错误答案（本题记忆盒不变）。", "story.assist.sysShort": "LEXA 辅助：已去掉一个错误答案。",
     "key.assist": "LEXA 辅助（剧情模式）",

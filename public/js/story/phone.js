@@ -78,14 +78,15 @@ G.StoryPhone = (function () {
   // ---------------- the toast at the top ----------------
   function toast(t) {
     st.toasts.push(t);
-    if (!st.toast) nextToast();
+    (st.last = st.last || {})[t.thread] = t;              // (2026-11-30: a conversation's latest, for the sticky one below)
+    if (!st.toast || st.toast.sticky) nextToast();
     // the phone buzzes: two short low pulses (and its caption)
     beep([{ type: "square", freq: 92, dur: 0.12, gain: 0.05, filter: { type: "lowpass", freq: 400 } }, { type: "square", freq: 92, dur: 0.12, gain: 0.05, at: 0.2, filter: { type: "lowpass", freq: 400 } },
       { type: "sine", freq: 1568, dur: 0.08, gain: 0.025, at: 0.42 }]);
     if (G.Captions && G.Captions.on && G.Captions.on()) G.Captions.show("phone", "");
   }
-  function nextToast() {
-    st.toast = st.toasts.shift() || null; st.toastT = 0;
+  function nextToast(stay) {
+    st.toast = stay || st.toasts.shift() || null; st.toastT = 0;
     if (!toastEl) {
       toastEl = document.createElement("button");
       toastEl.type = "button"; toastEl.id = "story-toast"; toastEl.className = "story-toast hidden";
@@ -235,7 +236,16 @@ G.StoryPhone = (function () {
       L.target.updateMatrixWorld();
       L.intensity = cfg.intensity * st.torchK;
     }
-    if (st.toast) { st.toastT += dt; if (st.toastT >= C().toastSec) nextToast(); }
+    if (st.toast && !st.toast.sticky) { st.toastT += dt; if (st.toastT >= C().toastSec) nextToast(); }
+    // (2026-11-30 bugfix, BUG-001) the story waiting for a conversation to be read (the prologue's alarm: Beam's
+    // messages) and its notification gone by: it comes back and stays until that conversation is opened -- on a
+    // touch screen it was the only way to the phone that could be seen (its button lies under the black screen),
+    // and a player who missed its 4.5 s was left in the dark with the alarm ringing
+    if (!st.toast && !st.toasts.length && !isOpen() && st.last) {
+      const w = G.StoryScenes && G.StoryScenes.waiting ? G.StoryScenes.waiting(run()) : null;
+      const t = w && w.read ? st.last[w.read] : null;
+      if (t && (st.unread[w.read] || 0) > 0) nextToast(Object.assign({}, t, { sticky: true }));
+    }
   }
 
   // ---------------- touch: the phone and the torch on the screen ----------------

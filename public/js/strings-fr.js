@@ -1333,6 +1333,7 @@ G.STRINGS.fr = {
     "story.fail.min.title": "Kru Min n'a pas survécu", "story.fail.min.text": "Elle n'a pas été relevée à temps. Réessayez depuis le dernier point de sauvegarde.",
     "cap.extinguisher": "Extincteur",
     // ---- (story series, round 11) LEXA Assist, the two difficulty axes, the notebook, the rewards, the achievements ----
+    "story.wd.phone": "📱 Ouvrir le téléphone", "story.wd.answer": "💬 Répondre",
     "story.assist.btn": "LEXA Assist", "story.assist.title": "LEXA Assist : retire une mauvaise réponse (cette réponse ne fera pas monter la boîte du mot)",
     "story.assist.sys": "LEXA ASSIST : une mauvaise réponse retirée (boîte inchangée).", "story.assist.sysShort": "LEXA ASSIST : une mauvaise réponse retirée.",
     "key.assist": "LEXA Assist (mode Histoire)",
