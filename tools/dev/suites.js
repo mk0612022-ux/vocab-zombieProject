@@ -20,6 +20,11 @@ if (G.save) G.save.settings.spellReload = false;
 if (G.save) G.save.settings.autoReload = true;
 // (a suite that died mid-way can leave the profile in another language or on touch controls)
 if (G.save) G.save.settings.controlMode = "auto";
+// (2026-11-30 bugfix: an end-to-end or monkey run cut off mid-way -- killed while a native dialog held the page --
+// leaves any setting where a random tap put it: Story Mode's difficulty (suite 47 met two zombies for three), the
+// HUD's sizes, the game's speed, the volumes, the keys. Every setting back to the game's default but the ones the
+// lines around this set, and the brightness screen's "shown" flag, so it does not open again)
+if (G.save) { const d = G.defaultSave().settings, keep = ["controlMode", "graphicsQuality", "uiLang", "wordLang", "meaningLang", "fontSize", "autoReload", "spellReload", "tips", "brightnessSet"]; Object.keys(d).forEach((k) => { if (!keep.includes(k)) G.save.settings[k] = JSON.parse(JSON.stringify(d[k])); }); }
 // (a run cut off in a suite that tries the higher tiers leaves the profile there: too slow for this browser)
 if (G.save && G.save.settings.graphicsQuality !== "low") { G.save.settings.graphicsQuality = "low"; G.Game.applyGraphicsQuality(); }
 // (learning progress piled up by earlier runs turns campaign runs into spelling runs: start from none)
