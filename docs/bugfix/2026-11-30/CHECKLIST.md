@@ -26,23 +26,24 @@ Branch `fix/2026-11-30-ipad-freeze-audit`, made from 387da41 (Story Mode open to
 ## Phase C — the whole game
 
 - [x] C1 risky-pattern scan and review (`tests/audit/scan-risks.ps1`, AUDIT.md). In-page syntax check of 165 files instead of `node --check` / ESLint (no Node).
-- [x] C1 listeners and memory measured; 2 textures left per level → BUG-009
+- [x] C1 listeners and memory measured; 2 textures left per level → BUG-009 (1a3c6f5)
 - [x] C1 `100vh` → BUG-008
 - [x] C2 system by system: the existing suites (1–50) plus 51
 - [x] C3 data: word bank, strings ×4, Story data (`tests/audit/story-data-check.js`), config ranges (`tests/audit/page-audit.js`)
-- [ ] C4 soft-lock detector + monkey test on the three profiles (`tests/audit/monkey.js`, `tests/e2e/flows.ps1`)
+- [x] C4 soft-lock detector + monkey test on the three profiles (`tests/audit/monkey.js`, `tests/e2e/flows.ps1`): found BUG-010 (How to Play, nothing in sight) and BUG-011 (Story pause menu logs); final runs clean
 - [x] C5 every finding classified P0–P3 in AUDIT.md
 
 ## Phase D — regression tests
 
 - [x] Suite 51 (83 checks): every fix of this branch
-- [ ] E2E flows 1–10 on the three profiles (`tests/e2e/flows.js` / `flows.ps1`) + a real tap on the phone on the iPad profile
+- [x] E2E flows 1–10 on the three profiles (`tests/e2e/flows.js` / `flows.ps1`) + a real tap on the phone on the iPad profile: 10/10 each, tap PASS
 - [x] Unit-style checks in the page (no `node --test`, no Node): SRS (suites 12, 14), save migration (30), checksum (30, 51 H), input mode by device incl. the iPad desktop user agent (51 G)
 - [x] Test commands written in `tests/README.md` (no `package.json`: no Node on this machine, and a `package.json` beside `public/` could make the Cloudflare build try `npm install`)
 - [ ] The full regression: every suite, results in TEST-RESULTS.md
 
 ## Phase E — version, docs, deploy
 
+- [x] In-game changelog: "What's new" gets a set on the fixes (`G.CONFIG.whatsNew.fixes`, four languages) — 4a62d58
 - [ ] `public/version.json` by `tools/make-version.ps1`
 - [ ] Docs: REPRO.md, AUDIT.md, FIXES.md, TEST-RESULTS.md, CHECKLIST.md
 - [ ] thai-scan, check-strings, check-paths, no secret in `public/`

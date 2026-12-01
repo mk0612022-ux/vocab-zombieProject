@@ -108,4 +108,16 @@ The bug of the report was a screen with nothing to press. Two tools look for tha
   the windows. It uses random taps and keys with a fixed seed, on the three profiles (iPad touch, 1440, 1920). The
   driver is `tests/e2e/flows.ps1`.
 
-The results are in TEST-RESULTS.md.
+What the monkey found, about 15,000 actions in all:
+
+- **BUG-010.** How to Play showed nothing to press, a real soft-lock by the prompt's definition (1440).
+- **BUG-011.** The Vocabulary Log from Story Mode's pause menu threw (1440, 1920).
+
+It also hit three things in the tools that are not game faults:
+
+- the debug overlay's test-error button, which throws on purpose
+- a backup restore, which ends in a reload by design
+- the touch layout editor's native `confirm()`, which stops the page until answered (A-06)
+
+The final runs, on the code with BUG-010 and BUG-011 fixed, came out the same on all three profiles: 18 of 18 passed,
+with no soft-lock and no error (TEST-RESULTS.md).
