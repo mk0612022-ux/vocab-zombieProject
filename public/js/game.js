@@ -3785,13 +3785,16 @@ G.Game = {
     // (the first frame -- or the first after the page was hidden since it
     // loaded -- has no time behind it: a step of 0 divides into NaN in the
     // camera rig, which then never recovers)
-    if (delta > 0) this.update(delta);
+    // (2026-11-30: ?debug=1's time scale -- js/debughook.js -- in steps no longer than a normal frame's)
+    const D = G.DebugHook;
+    if (delta > 0 && D && D.on && D.scale !== 1) { const n = Math.max(1, Math.ceil(D.scale)); for (let i = 0; i < n; i++) this.update(delta * D.scale / n); }
+    else if (delta > 0) this.update(delta);
     // (expansion, round 1) time played: a level, the shop, the word screens
     if ((this.state === "GAMEPLAY" && !this.paused) || this.state === "SHOP" || G.Modal.isOpen("practice")) G.save.meta.playSec += delta;
 
-    if (this.scene && this.camera) { this.renderFrame(); G.Diag.drawn(this.renderer); }
+    if (this.scene && this.camera) { if (!(D && D.noRender)) { this.renderFrame(); G.Diag.drawn(this.renderer); } }
     // (overhaul, round 5) no level: the Main Menu's own scene, while it is in view
-    else if (G.MainMenu) G.MainMenu.frame(delta);
+    else if (G.MainMenu && !(D && D.noRender)) G.MainMenu.frame(delta);
   },
 };
 
