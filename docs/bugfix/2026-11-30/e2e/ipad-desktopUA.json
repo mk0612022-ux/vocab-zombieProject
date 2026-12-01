@@ -1,0 +1,616 @@
+﻿{
+    "profile":  "ipad-desktopUA",
+    "at":  "2026-12-01T19:41:35",
+    "flows":  [
+                  {
+                      "n":  1,
+                      "name":  "boot without errors",
+                      "pass":  true,
+                      "checks":  [
+                                     [
+                                         "the Main Menu up",
+                                         true,
+                                         ""
+                                     ],
+                                     [
+                                         "no errors since the page opened",
+                                         true,
+                                         ""
+                                     ],
+                                     [
+                                         "the version on screen",
+                                         true,
+                                         "v2026.11.30-0441 (dev)"
+                                     ],
+                                     [
+                                         "the controls by what the device can do (handheld true -\u003e touch)",
+                                         true,
+                                         "touch"
+                                     ]
+                                 ]
+                  },
+                  {
+                      "n":  2,
+                      "name":  "every Main Menu page and back",
+                      "pass":  true,
+                      "checks":  [
+                                     [
+                                         "every Main Menu entry opened (12)",
+                                         true,
+                                         "PLAY-\u003escreen-mainmenu, DAILY REVIEW-\u003edialog, PROGRESS-\u003escreen-progress, VOCAB-\u003escreen-vocablog, NOTES-\u003escreen-journal, CUSTOM-\u003escreen-customvocab, WEAPONS-\u003escreen-weaponlog, BOSSES-\u003escreen-bosses, RANKS-\u003escreen-leaderboard, AWARDS-\u003escreen-achievements, SETTINGS-\u003escreen-settings, HELP-\u003escreen-howtopl"
+                                     ],
+                                     [
+                                         "...each with a way back a tap reaches",
+                                         true,
+                                         ""
+                                     ],
+                                     [
+                                         "...the Main Menu back at the end",
+                                         true,
+                                         ""
+                                     ]
+                                 ]
+                  },
+                  {
+                      "n":  3,
+                      "name":  "Story\u0027s prologue: the alarm to scene 1-1",
+                      "pass":  true,
+                      "checks":  [
+                                     [
+                                         "the prologue: a black screen, the alarm",
+                                         true,
+                                         ""
+                                     ],
+                                     [
+                                         "...on touch the phone\u0027s button reachable on the black",
+                                         true,
+                                         ""
+                                     ],
+                                     [
+                                         "scene 1-1 reached (2375 steps, 22 beats skipped as ?debug=1 does)",
+                                         true,
+                                         "s1"
+                                     ],
+                                     [
+                                         "...the prologue marked done",
+                                         true,
+                                         ""
+                                     ]
+                                 ]
+                  },
+                  {
+                      "n":  4,
+                      "name":  "ten pauses in the prologue",
+                      "pass":  true,
+                      "checks":  [
+                                     [
+                                         "ten pauses: the prologue\u0027s clock stops and goes on each time",
+                                         true,
+                                         "beat 4 -\u003e 4"
+                                     ],
+                                     [
+                                         "...the black screen kept, nothing hidden that should not be",
+                                         true,
+                                         ""
+                                     ]
+                                 ]
+                  },
+                  {
+                      "n":  5,
+                      "name":  "pointer lock refused, audio blocked, the page hidden",
+                      "pass":  true,
+                      "checks":  [
+                                     [
+                                         "the pointer lock refused (a promise refused, or thrown): no error out of the game",
+                                         true,
+                                         ""
+                                     ],
+                                     [
+                                         "audio held back: no error, the game goes on (suspended)",
+                                         true,
+                                         ""
+                                     ],
+                                     [
+                                         "the page hidden and back during a run: no error, the run still there",
+                                         true,
+                                         "GAMEPLAY"
+                                     ]
+                                 ]
+                  },
+                  {
+                      "n":  6,
+                      "name":  "WebGL context lost and back",
+                      "pass":  true,
+                      "checks":  [
+                                     [
+                                         "context lost: said on screen, paused",
+                                         true,
+                                         "{\"gotLost\":true,\"lost\":true,\"paused\":true}"
+                                     ],
+                                     [
+                                         "given back: the notice away, a frame drawn, the game resumed",
+                                         true,
+                                         ""
+                                     ]
+                                 ]
+                  },
+                  {
+                      "n":  7,
+                      "name":  "save file out and in, the old saves",
+                      "pass":  true,
+                      "checks":  [
+                                     [
+                                         "the save out as a file and read back: the same (memory boxes, settings)",
+                                         true,
+                                         ""
+                                     ],
+                                     [
+                                         "the old saves (fixtures) read without a fault",
+                                         true,
+                                         "save-2026-11-30.json:ok save-v-expansion9.json:ok save-v-current.json:ok"
+                                     ]
+                                 ]
+                  },
+                  {
+                      "n":  8,
+                      "name":  "the four languages",
+                      "pass":  true,
+                      "checks":  [
+                                     [
+                                         "four languages switched, the menu\u0027s text changing with each",
+                                         true,
+                                         "{\"th\":\" ◀ เม\",\"zh\":\" ◀ 主菜\",\"fr\":\" ◀ Me\",\"en\":\" ◀ Ma\"}"
+                                     ],
+                                     [
+                                         "...no string key missing (no raw key on screen)",
+                                         true,
+                                         ""
+                                     ]
+                                 ]
+                  },
+                  {
+                      "n":  9,
+                      "name":  "a campaign run\u0027s first wave",
+                      "pass":  true,
+                      "checks":  [
+                                     [
+                                         "a campaign run: wave 1 under way, zombies coming (67 steps)",
+                                         true,
+                                         "wave 1"
+                                     ],
+                                     [
+                                         "...the HUD up, no Story Mode in it",
+                                         true,
+                                         ""
+                                     ],
+                                     [
+                                         "...on touch the controls reachable (8 shown)",
+                                         true,
+                                         "touch-fire-\u003etouch-fire touch-ads-\u003etouch-ads touch-interact-\u003etouch-interact touch-reload-\u003etouch-reload"
+                                     ]
+                                 ]
+                  },
+                  {
+                      "n":  10,
+                      "name":  "a bug report with the new fields",
+                      "pass":  true,
+                      "checks":  [
+                                     [
+                                         "the report\u0027s controls, middle of the screen, Story Mode\u0027s place",
+                                         true,
+                                         "{\"i\":{\"mode\":\"touch\",\"controlMode\":\"auto\",\"handheld\":true,\"pointerLocked\":false,\"lockElement\":false,\"visibility\":\"visible\",\"focus\":false,\"pauseReason\":null},\"s\":\"prologue\"}"
+                                     ],
+                                     [
+                                         "...in its summary",
+                                         true,
+                                         ""
+                                     ]
+                                 ]
+                  }
+              ],
+    "monkeys":  [
+                    {
+                        "start":  "menu",
+                        "seed":  20261131,
+                        "touch":  true,
+                        "actions":  298,
+                        "taps":  274,
+                        "keys":  24,
+                        "errors":  [
+
+                                   ],
+                        "softlocks":  [
+
+                                      ],
+                        "screens":  {
+                                        "screen-home":  37,
+                                        "screen-leaderboard":  102,
+                                        "screen-progress":  9,
+                                        "screen-mainmenu":  20,
+                                        "screen-settings":  53,
+                                        "screen-customvocab":  1,
+                                        "screen-weaponlog":  27,
+                                        "screen-achievements":  3,
+                                        "screen-howtoplay":  1,
+                                        "gameplay:training":  16,
+                                        "screen-pause":  11,
+                                        "screen-vocablog":  18
+                                    },
+                        "windows":  {
+                                        "dialog":  25,
+                                        "bugreport":  7,
+                                        "learnpick":  5,
+                                        "vocabcard":  3
+                                    },
+                        "recovered":  0,
+                        "pressed":  {
+                                        "hm-item":  20,
+                                        "tab-btn":  97,
+                                        "btn-leaderboard-back":  5,
+                                        "pg-tile":  3,
+                                        "lcard":  5,
+                                        "lobby-tab":  8,
+                                        "lobby-back":  4,
+                                        "btn":  15,
+                                        "set-cat-help":  6,
+                                        "set-cat-language":  5,
+                                        "btn-settings-back":  3,
+                                        "btn-cv-back":  1,
+                                        "cv-more":  1,
+                                        "btn-weaponlog-back":  2,
+                                        "btn-achievements-back":  4,
+                                        "att-family":  2,
+                                        "att-mag":  2,
+                                        "att-charm":  2,
+                                        "att-muzzle":  2,
+                                        "att-optic":  1,
+                                        "btn-howtoplay-back":  1,
+                                        "btn-help-training":  1,
+                                        "touch-sprint":  2,
+                                        "touch-jump":  4,
+                                        "touch-melee":  2,
+                                        "touch-fire":  2,
+                                        "touch-ads":  1,
+                                        "touch-pause":  1,
+                                        "btn-resume":  2,
+                                        "btn-pause-settings":  2,
+                                        "seg-o":  8,
+                                        "set-cat-data":  4,
+                                        "set-cat-gameplay":  4,
+                                        "set-cat-controls":  1,
+                                        "set-cat-about":  7,
+                                        "set-cat-graphics":  3,
+                                        "set-cat-audio":  5,
+                                        "btn-pause-report":  1,
+                                        "rp-chip":  12,
+                                        "btn-rp-close":  1,
+                                        "set-cat-tips":  1,
+                                        "btn-vtest-sfxVolume":  1,
+                                        "btn-pause-mainmenu":  1,
+                                        "pg-tab":  5,
+                                        "btn-progress-back":  1,
+                                        "learn-opt":  4,
+                                        "btn-learn-cancel":  1,
+                                        "speak-btn":  4,
+                                        "vw-open":  1,
+                                        "vc-say":  1,
+                                        "btn-card-flag":  1,
+                                        "btn-card-close":  1
+                                    },
+                        "nativeDialogs":  [
+
+                                          ],
+                        "diagErrors":  [
+
+                                       ],
+                        "sec":  121
+                    },
+                    {
+                        "start":  "settings",
+                        "seed":  20261132,
+                        "touch":  true,
+                        "actions":  284,
+                        "taps":  271,
+                        "keys":  13,
+                        "errors":  [
+
+                                   ],
+                        "softlocks":  [
+
+                                      ],
+                        "screens":  {
+                                        "screen-settings":  39,
+                                        "screen-home":  9,
+                                        "screen-howtoplay":  1,
+                                        "gameplay:training":  7,
+                                        "screen-pause":  2,
+                                        "screen-vocablog":  226
+                                    },
+                        "windows":  {
+                                        "dialog":  116,
+                                        "vocabcard":  54
+                                    },
+                        "recovered":  0,
+                        "pressed":  {
+                                        "set-cat-audio":  1,
+                                        "btn-vtest-weaponsVolume":  1,
+                                        "set-musicVolume":  1,
+                                        "btn-vtest-speechVolume":  1,
+                                        "btn-vtest-sfxVolume":  1,
+                                        "btn-vtest-uiVolume":  1,
+                                        "btn-vtest-musicVolume":  1,
+                                        "btn-vtest-ambientVolume":  1,
+                                        "set-speechVolume":  1,
+                                        "btn-vtest-masterVolume":  1,
+                                        "set-cat-gameplay":  4,
+                                        "seg-o":  12,
+                                        "btn-settings-back":  2,
+                                        "hm-item":  5,
+                                        "btn-help-training":  1,
+                                        "touch-ads":  1,
+                                        "touch-fire":  1,
+                                        "touch-pause":  2,
+                                        "btn-resume":  1,
+                                        "btn-pause-skiptrain":  2,
+                                        "btn":  30,
+                                        "btn-pause-mainmenu":  1,
+                                        "set-cat-graphics":  4,
+                                        "set-cat-tips":  3,
+                                        "set-cat-data":  1,
+                                        "set-cat-help":  1,
+                                        "tab-btn":  4,
+                                        "speak-btn":  31,
+                                        "rp-chip":  84,
+                                        "vw-open":  21,
+                                        "btn-card-close":  20,
+                                        "btn-card-flag":  7,
+                                        "vc-say":  23
+                                    },
+                        "nativeDialogs":  [
+
+                                          ],
+                        "diagErrors":  [
+
+                                       ],
+                        "sec":  120
+                    },
+                    {
+                        "start":  "wave",
+                        "seed":  20261133,
+                        "touch":  true,
+                        "actions":  298,
+                        "taps":  279,
+                        "keys":  19,
+                        "errors":  [
+
+                                   ],
+                        "softlocks":  [
+
+                                      ],
+                        "screens":  {
+                                        "gameplay:campaign":  265,
+                                        "screen-pause":  31,
+                                        "screen-gameover":  1,
+                                        "screen-home":  1
+                                    },
+                        "windows":  {
+
+                                    },
+                        "recovered":  0,
+                        "pressed":  {
+                                        "touch-ads":  38,
+                                        "touch-pause":  30,
+                                        "btn-resume":  60,
+                                        "touch-melee":  34,
+                                        "touch-sprint":  26,
+                                        "touch-interact":  33,
+                                        "touch-fire":  30,
+                                        "touch-jump":  26,
+                                        "btn-gameover-menu":  1,
+                                        "btn-gameover-retry":  1
+                                    },
+                        "nativeDialogs":  [
+
+                                          ],
+                        "diagErrors":  [
+
+                                       ],
+                        "sec":  160
+                    },
+                    {
+                        "start":  "story",
+                        "seed":  20261134,
+                        "touch":  true,
+                        "actions":  261,
+                        "taps":  240,
+                        "keys":  21,
+                        "errors":  [
+
+                                   ],
+                        "softlocks":  [
+
+                                      ],
+                        "screens":  {
+                                        "gameplay:story":  43,
+                                        "screen-pause":  3,
+                                        "screen-settings":  4,
+                                        "screen-vocablog":  211
+                                    },
+                        "windows":  {
+                                        "story-phone":  5,
+                                        "bugreport":  33,
+                                        "dialog":  126,
+                                        "vocabcard":  39
+                                    },
+                        "recovered":  0,
+                        "pressed":  {
+                                        "touch-phone":  2,
+                                        "sp-close":  3,
+                                        "touch-pause":  2,
+                                        "btn-resume":  2,
+                                        "btn-pause-report":  1,
+                                        "rp-shot":  2,
+                                        "rp-chip":  119,
+                                        "btn-rp-close":  1,
+                                        "btn-pause-settings":  1,
+                                        "seg-o":  1,
+                                        "btn-settings-back":  1,
+                                        "btn-pause-vocablog":  1,
+                                        "speak-btn":  23,
+                                        "btn":  28,
+                                        "vw-open":  15,
+                                        "btn-card-flag":  15,
+                                        "btn-card-close":  14,
+                                        "vc-say":  7,
+                                        "sp-tab":  2
+                                    },
+                        "nativeDialogs":  [
+
+                                          ],
+                        "diagErrors":  [
+
+                                       ],
+                        "sec":  120
+                    },
+                    {
+                        "start":  "pause",
+                        "seed":  20261135,
+                        "touch":  true,
+                        "actions":  348,
+                        "taps":  319,
+                        "keys":  29,
+                        "errors":  [
+
+                                   ],
+                        "softlocks":  [
+
+                                      ],
+                        "screens":  {
+                                        "screen-pause":  52,
+                                        "gameplay:campaign":  294,
+                                        "screen-gameover":  1,
+                                        "screen-home":  1
+                                    },
+                        "windows":  {
+                                        "dialog":  8
+                                    },
+                        "recovered":  0,
+                        "pressed":  {
+                                        "btn-card-flag":  2,
+                                        "rp-chip":  5,
+                                        "btn":  2,
+                                        "vc-say":  1,
+                                        "btn-card-close":  1,
+                                        "btn-resume":  73,
+                                        "touch-sprint":  28,
+                                        "touch-ads":  30,
+                                        "touch-melee":  36,
+                                        "touch-fire":  31,
+                                        "touch-pause":  38,
+                                        "touch-interact":  37,
+                                        "touch-jump":  33,
+                                        "btn-gameover-menu":  2
+                                    },
+                        "nativeDialogs":  [
+
+                                          ],
+                        "diagErrors":  [
+
+                                       ],
+                        "sec":  120
+                    },
+                    {
+                        "start":  "modals",
+                        "seed":  20261136,
+                        "touch":  true,
+                        "actions":  278,
+                        "taps":  259,
+                        "keys":  19,
+                        "errors":  [
+
+                                   ],
+                        "softlocks":  [
+
+                                      ],
+                        "screens":  {
+                                        "screen-home":  24,
+                                        "screen-journal":  3,
+                                        "screen-mainmenu":  7,
+                                        "gameplay:story":  19,
+                                        "screen-pause":  19,
+                                        "screen-vocablog":  165,
+                                        "screen-weaponlog":  41
+                                    },
+                        "windows":  {
+                                        "bugreport":  36,
+                                        "dialog":  133,
+                                        "story-phone":  15,
+                                        "vocabcard":  22
+                                    },
+                        "recovered":  0,
+                        "pressed":  {
+                                        "rp-chip":  109,
+                                        "btn-rp-close":  2,
+                                        "hm-item":  3,
+                                        "tab-btn":  7,
+                                        "btn-journal-back":  1,
+                                        "btn":  29,
+                                        "lobby-tab":  3,
+                                        "lcard":  1,
+                                        "sdiff-btn":  1,
+                                        "touch-phone":  3,
+                                        "sp-torch":  4,
+                                        "sp-close":  3,
+                                        "sp-tab":  7,
+                                        "touch-pause":  1,
+                                        "btn-pause-vocablog":  1,
+                                        "vw-open":  11,
+                                        "vc-say":  5,
+                                        "btn-card-close":  11,
+                                        "speak-btn":  25,
+                                        "btn-card-flag":  5,
+                                        "btn-vocablog-back":  1,
+                                        "btn-pause-report":  1,
+                                        "btn-pause-weaponlog":  1,
+                                        "att-grip":  3,
+                                        "att-charm":  4,
+                                        "att-optic":  9,
+                                        "att-mag":  4,
+                                        "att-family":  2,
+                                        "att-skin":  1,
+                                        "att-muzzle":  1
+                                    },
+                        "nativeDialogs":  [
+
+                                          ],
+                        "diagErrors":  [
+
+                                       ],
+                        "sec":  120
+                    }
+                ],
+    "taps":  {
+                 "before":  {
+                                "x":  110,
+                                "y":  46,
+                                "w":  76,
+                                "input":  "touch",
+                                "black":  true,
+                                "open":  false
+                            },
+                 "after":  {
+                               "open":  true,
+                               "read":  true,
+                               "input":  "touch"
+                           }
+             },
+    "ready":  {
+                  "ready":  true,
+                  "input":  "touch",
+                  "handheld":  true,
+                  "ua":  "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/",
+                  "w":  1080,
+                  "h":  778,
+                  "q":  "low"
+              }
+}

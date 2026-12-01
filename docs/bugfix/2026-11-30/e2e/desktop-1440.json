@@ -1,0 +1,533 @@
+﻿{
+    "profile":  "desktop-1440",
+    "at":  "2026-12-01T18:30:44",
+    "flows":  [
+                  {
+                      "n":  1,
+                      "name":  "boot without errors",
+                      "pass":  true,
+                      "checks":  [
+                                     [
+                                         "the Main Menu up",
+                                         true,
+                                         ""
+                                     ],
+                                     [
+                                         "no errors since the page opened",
+                                         true,
+                                         ""
+                                     ],
+                                     [
+                                         "the version on screen",
+                                         true,
+                                         "v2026.11.30-0441 (dev)"
+                                     ],
+                                     [
+                                         "the controls by what the device can do (handheld false -\u003e desktop)",
+                                         true,
+                                         "desktop"
+                                     ]
+                                 ]
+                  },
+                  {
+                      "n":  2,
+                      "name":  "every Main Menu page and back",
+                      "pass":  true,
+                      "checks":  [
+                                     [
+                                         "every Main Menu entry opened (12)",
+                                         true,
+                                         "PLAY-\u003escreen-mainmenu, DAILY REVIEW-\u003edialog, PROGRESS-\u003escreen-progress, VOCAB-\u003escreen-vocablog, NOTES-\u003escreen-journal, CUSTOM-\u003escreen-customvocab, WEAPONS-\u003escreen-weaponlog, BOSSES-\u003escreen-bosses, RANKS-\u003escreen-leaderboard, AWARDS-\u003escreen-achievements, SETTINGS-\u003escreen-settings, HELP-\u003escreen-howtopl"
+                                     ],
+                                     [
+                                         "...each with a way back a tap reaches",
+                                         true,
+                                         ""
+                                     ],
+                                     [
+                                         "...the Main Menu back at the end",
+                                         true,
+                                         ""
+                                     ]
+                                 ]
+                  },
+                  {
+                      "n":  3,
+                      "name":  "Story\u0027s prologue: the alarm to scene 1-1",
+                      "pass":  true,
+                      "checks":  [
+                                     [
+                                         "the prologue: a black screen, the alarm",
+                                         true,
+                                         ""
+                                     ],
+                                     [
+                                         "scene 1-1 reached (2375 steps, 22 beats skipped as ?debug=1 does)",
+                                         true,
+                                         "s1"
+                                     ],
+                                     [
+                                         "...the prologue marked done",
+                                         true,
+                                         ""
+                                     ]
+                                 ]
+                  },
+                  {
+                      "n":  4,
+                      "name":  "ten pauses in the prologue",
+                      "pass":  true,
+                      "checks":  [
+                                     [
+                                         "ten pauses: the prologue\u0027s clock stops and goes on each time",
+                                         true,
+                                         "beat 4 -\u003e 4"
+                                     ],
+                                     [
+                                         "...the black screen kept, nothing hidden that should not be",
+                                         true,
+                                         ""
+                                     ]
+                                 ]
+                  },
+                  {
+                      "n":  5,
+                      "name":  "pointer lock refused, audio blocked, the page hidden",
+                      "pass":  true,
+                      "checks":  [
+                                     [
+                                         "the pointer lock refused (a promise refused, or thrown): no error out of the game",
+                                         true,
+                                         ""
+                                     ],
+                                     [
+                                         "audio held back: no error, the game goes on (suspended)",
+                                         true,
+                                         ""
+                                     ],
+                                     [
+                                         "the page hidden and back during a run: no error, the run still there",
+                                         true,
+                                         "GAMEPLAY"
+                                     ]
+                                 ]
+                  },
+                  {
+                      "n":  6,
+                      "name":  "WebGL context lost and back",
+                      "pass":  true,
+                      "checks":  [
+                                     [
+                                         "context lost: said on screen, paused",
+                                         true,
+                                         "{\"gotLost\":true,\"lost\":true,\"paused\":true}"
+                                     ],
+                                     [
+                                         "given back: the notice away, a frame drawn, the game resumed",
+                                         true,
+                                         ""
+                                     ]
+                                 ]
+                  },
+                  {
+                      "n":  7,
+                      "name":  "save file out and in, the old saves",
+                      "pass":  true,
+                      "checks":  [
+                                     [
+                                         "the save out as a file and read back: the same (memory boxes, settings)",
+                                         true,
+                                         ""
+                                     ],
+                                     [
+                                         "the old saves (fixtures) read without a fault",
+                                         true,
+                                         "save-2026-11-30.json:ok save-v-expansion9.json:ok save-v-current.json:ok"
+                                     ]
+                                 ]
+                  },
+                  {
+                      "n":  8,
+                      "name":  "the four languages",
+                      "pass":  true,
+                      "checks":  [
+                                     [
+                                         "four languages switched, the menu\u0027s text changing with each",
+                                         true,
+                                         "{\"th\":\" ◀ เม\",\"zh\":\" ◀ 主菜\",\"fr\":\" ◀ Me\",\"en\":\" ◀ Ma\"}"
+                                     ],
+                                     [
+                                         "...no string key missing (no raw key on screen)",
+                                         true,
+                                         ""
+                                     ]
+                                 ]
+                  },
+                  {
+                      "n":  9,
+                      "name":  "a campaign run\u0027s first wave",
+                      "pass":  true,
+                      "checks":  [
+                                     [
+                                         "a campaign run: wave 1 under way, zombies coming (67 steps)",
+                                         true,
+                                         "wave 1"
+                                     ],
+                                     [
+                                         "...the HUD up, no Story Mode in it",
+                                         true,
+                                         ""
+                                     ]
+                                 ]
+                  },
+                  {
+                      "n":  10,
+                      "name":  "a bug report with the new fields",
+                      "pass":  true,
+                      "checks":  [
+                                     [
+                                         "the report\u0027s controls, middle of the screen, Story Mode\u0027s place",
+                                         true,
+                                         "{\"i\":{\"mode\":\"desktop\",\"controlMode\":\"auto\",\"handheld\":false,\"pointerLocked\":false,\"lockElement\":false,\"visibility\":\"visible\",\"focus\":false,\"pauseReason\":null},\"s\":\"prologue\"}"
+                                     ],
+                                     [
+                                         "...in its summary",
+                                         true,
+                                         ""
+                                     ]
+                                 ]
+                  }
+              ],
+    "monkeys":  [
+                    {
+                        "start":  "menu",
+                        "seed":  20261131,
+                        "touch":  false,
+                        "actions":  108,
+                        "taps":  85,
+                        "keys":  23,
+                        "errors":  [
+
+                                   ],
+                        "softlocks":  [
+
+                                      ],
+                        "screens":  {
+                                        "screen-home":  9,
+                                        "screen-leaderboard":  56,
+                                        "screen-achievements":  2,
+                                        "screen-customvocab":  11,
+                                        "screen-progress":  7,
+                                        "screen-mainmenu":  23
+                                    },
+                        "windows":  {
+                                        "campstyle":  14,
+                                        "studyintro":  1
+                                    },
+                        "recovered":  0,
+                        "pressed":  {
+                                        "hm-item":  5,
+                                        "tab-btn":  49,
+                                        "btn-leaderboard-back":  2,
+                                        "btn-achievements-back":  1,
+                                        "cv-wl":  2,
+                                        "cv-level":  1,
+                                        "cv-more":  1,
+                                        "cv-topic":  2,
+                                        "btn-cv-back":  1,
+                                        "pg-tab":  2,
+                                        "btn-progress-back":  1,
+                                        "pg-tile":  1,
+                                        "lobby-tab":  2,
+                                        "lcard":  2,
+                                        "learn-opt":  10,
+                                        "btn-camp-go":  1,
+                                        "btn-intro-start":  1,
+                                        "lobby-back":  1
+                                    },
+                        "diagErrors":  [
+
+                                       ],
+                        "sec":  175
+                    },
+                    {
+                        "start":  "settings",
+                        "seed":  20261132,
+                        "touch":  false,
+                        "actions":  203,
+                        "taps":  158,
+                        "keys":  45,
+                        "errors":  [
+
+                                   ],
+                        "softlocks":  [
+
+                                      ],
+                        "screens":  {
+                                        "screen-settings":  14,
+                                        "screen-home":  1,
+                                        "screen-howtoplay":  2,
+                                        "gameplay:campaign":  1,
+                                        "screen-pause":  3,
+                                        "screen-weaponlog":  5,
+                                        "screen-vocablog":  177
+                                    },
+                        "windows":  {
+                                        "vocabcard":  53,
+                                        "dialog":  75
+                                    },
+                        "recovered":  0,
+                        "pressed":  {
+                                        "set-cat-accessibility":  1,
+                                        "seg-o":  2,
+                                        "set-muzzleflash":  2,
+                                        "set-camshake":  1,
+                                        "set-cat-about":  1,
+                                        "set-cat-audio":  1,
+                                        "set-uiVolume":  1,
+                                        "btn-settings-back":  1,
+                                        "hm-item":  1,
+                                        "btn-tutorial-replay":  1,
+                                        "btn-pause-weaponlog":  1,
+                                        "tab-btn":  3,
+                                        "btn-weaponlog-back":  1,
+                                        "btn-pause-vocablog":  1,
+                                        "speak-btn":  21,
+                                        "vw-open":  16,
+                                        "vc-say":  19,
+                                        "btn-card-flag":  9,
+                                        "btn":  18,
+                                        "rp-chip":  42,
+                                        "btn-card-close":  15
+                                    },
+                        "diagErrors":  [
+
+                                       ],
+                        "sec":  121
+                    },
+                    {
+                        "start":  "wave",
+                        "seed":  20261133,
+                        "touch":  false,
+                        "actions":  306,
+                        "taps":  128,
+                        "keys":  178,
+                        "errors":  [
+
+                                   ],
+                        "softlocks":  [
+
+                                      ],
+                        "screens":  {
+                                        "gameplay:campaign":  148,
+                                        "screen-pause":  6,
+                                        "screen-weaponlog":  24,
+                                        "screen-vocablog":  128
+                                    },
+                        "windows":  {
+                                        "dialog":  94,
+                                        "vocabcard":  25
+                                    },
+                        "recovered":  0,
+                        "pressed":  {
+                                        "btn-pause-weaponlog":  1,
+                                        "btn":  14,
+                                        "att-grip":  3,
+                                        "att-skin":  1,
+                                        "att-mag":  2,
+                                        "att-family":  1,
+                                        "tab-btn":  3,
+                                        "btn-weaponlog-back":  1,
+                                        "btn-pause-vocablog":  2,
+                                        "speak-btn":  12,
+                                        "vw-open":  5,
+                                        "vc-say":  12,
+                                        "btn-card-flag":  6,
+                                        "btn-card-close":  4,
+                                        "rp-chip":  57,
+                                        "btn-vocablog-back":  1,
+                                        "btn-resume":  3
+                                    },
+                        "diagErrors":  [
+
+                                       ],
+                        "sec":  120
+                    },
+                    {
+                        "start":  "story",
+                        "seed":  20261134,
+                        "touch":  false,
+                        "actions":  316,
+                        "taps":  162,
+                        "keys":  154,
+                        "errors":  [
+
+                                   ],
+                        "softlocks":  [
+
+                                      ],
+                        "screens":  {
+                                        "gameplay:story":  152,
+                                        "screen-pause":  2,
+                                        "screen-vocablog":  162
+                                    },
+                        "windows":  {
+                                        "story-phone":  24,
+                                        "dialog":  86,
+                                        "vocabcard":  36
+                                    },
+                        "recovered":  0,
+                        "pressed":  {
+                                        "sp-torch":  7,
+                                        "sp-close":  8,
+                                        "story-toast":  3,
+                                        "sp-tab":  7,
+                                        "btn":  23,
+                                        "btn-pause-vocablog":  2,
+                                        "vw-open":  8,
+                                        "btn-card-flag":  10,
+                                        "rp-chip":  51,
+                                        "vc-say":  6,
+                                        "btn-card-close":  8,
+                                        "speak-btn":  29
+                                    },
+                        "diagErrors":  [
+
+                                       ],
+                        "sec":  121
+                    },
+                    {
+                        "start":  "pause",
+                        "seed":  20261135,
+                        "touch":  false,
+                        "actions":  225,
+                        "taps":  185,
+                        "keys":  40,
+                        "errors":  [
+
+                                   ],
+                        "softlocks":  [
+
+                                      ],
+                        "screens":  {
+                                        "screen-pause":  1,
+                                        "screen-vocablog":  224
+                                    },
+                        "windows":  {
+                                        "vocabcard":  38,
+                                        "dialog":  122
+                                    },
+                        "recovered":  0,
+                        "pressed":  {
+                                        "btn-pause-vocablog":  1,
+                                        "speak-btn":  37,
+                                        "vw-open":  15,
+                                        "btn-card-flag":  12,
+                                        "btn":  23,
+                                        "vc-say":  5,
+                                        "rp-chip":  76,
+                                        "btn-card-close":  15,
+                                        "tab-btn":  1
+                                    },
+                        "diagErrors":  [
+
+                                       ],
+                        "sec":  121
+                    },
+                    {
+                        "start":  "modals",
+                        "seed":  20261136,
+                        "touch":  false,
+                        "actions":  331,
+                        "taps":  257,
+                        "keys":  74,
+                        "errors":  [
+
+                                   ],
+                        "softlocks":  [
+
+                                      ],
+                        "screens":  {
+                                        "screen-home":  75,
+                                        "screen-journal":  15,
+                                        "screen-note":  8,
+                                        "screen-settings":  74,
+                                        "screen-bosses":  53,
+                                        "screen-customvocab":  1,
+                                        "screen-weaponlog":  41,
+                                        "screen-mainmenu":  12,
+                                        "screen-achievements":  1,
+                                        "screen-howtoplay":  1,
+                                        "gameplay:training":  50
+                                    },
+                        "windows":  {
+                                        "bugreport":  23,
+                                        "note":  8,
+                                        "dialog":  32,
+                                        "codex":  27
+                                    },
+                        "recovered":  0,
+                        "pressed":  {
+                                        "rp-chip":  16,
+                                        "btn-rp-close":  2,
+                                        "hm-item":  18,
+                                        "journal-card":  4,
+                                        "btn-note-listen":  4,
+                                        "btn-note-keep":  6,
+                                        "tab-btn":  10,
+                                        "btn-journal-back":  2,
+                                        "btn":  25,
+                                        "set-musicVolume":  1,
+                                        "set-cat-tips":  2,
+                                        "set-cat-controls":  2,
+                                        "btn-settings-back":  2,
+                                        "codex-card":  23,
+                                        "btn-codex-close":  23,
+                                        "btn-codex-back":  1,
+                                        "cv-more":  1,
+                                        "btn-weaponlog-back":  4,
+                                        "att-mag":  2,
+                                        "att-skin":  5,
+                                        "att-muzzle":  2,
+                                        "att-optic":  3,
+                                        "att-grip":  3,
+                                        "att-family":  2,
+                                        "lobby-tab":  5,
+                                        "lobby-back":  5,
+                                        "btn-achievements-back":  1,
+                                        "att-charm":  1,
+                                        "set-cat-gameplay":  4,
+                                        "seg-o":  15,
+                                        "set-cat-help":  3,
+                                        "set-cat-audio":  4,
+                                        "set-cat-language":  3,
+                                        "btn-lang-swap":  2,
+                                        "set-cat-about":  4,
+                                        "set-tlook":  1,
+                                        "set-cat-accessibility":  1,
+                                        "btn-vtest-masterVolume":  1,
+                                        "btn-vtest-ambientVolume":  1,
+                                        "btn-words-clear":  1,
+                                        "btn-report-bug":  1,
+                                        "btn-vtest-musicVolume":  1,
+                                        "lcard":  1,
+                                        "btn-help-training":  1,
+                                        "hud-speak":  38
+                                    },
+                        "diagErrors":  [
+
+                                       ],
+                        "sec":  120
+                    }
+                ],
+    "taps":  null,
+    "ready":  {
+                  "ready":  true,
+                  "input":  "desktop",
+                  "handheld":  false,
+                  "ua":  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+                  "w":  1440,
+                  "h":  900,
+                  "q":  "low"
+              }
+}
