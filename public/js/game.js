@@ -2257,10 +2257,17 @@ G.Game = {
   },
 
   // ---------------- Pause ----------------
-  pause() {
-    G.Bus.emit("game:pause", {});
+  // (2026-11-30 bugfix, BUG-003) why it paused: "user" (the button, Escape, a controller's Start) | "pointerlock"
+  // (the view's lock lost on a desktop) | "hidden" | "blur" -- in the bug report's state and the Bus' event. A
+  // pause that is not the player's own is refused for resumeGuardMs after a resume (a lock lost or the window's
+  // focus going in the moment the game resumes made a loop of pause / resume)
+  pause(reason) {
+    reason = reason || "user";
+    if (reason !== "user" && performance.now() - (this._resumedAt || -1e9) < ((G.CONFIG.pause && G.CONFIG.pause.resumeGuardMs) || 500)) return;
+    G.Bus.emit("game:pause", { reason });
     if (this.state !== "GAMEPLAY") return;
-    this.paused = true; this.state = "PAUSE";
+    this.paused = true; this.state = "PAUSE"; this.pauseReason = reason;
+    document.body.classList.add("vz-paused");
     this._pausedAt = performance.now();
     G.Input.exitPointerLock();
     // A finger still on FIRE/sprint when the pause screen opens never gets its
@@ -2286,6 +2293,8 @@ G.Game = {
   },
   resume() {
     G.Bus.emit("game:resume", {});
+    this._resumedAt = performance.now(); this.pauseReason = null;
+    document.body.classList.remove("vz-paused");
     // a window that was open under the pause menu (the crate reveal, a
     // question) is still open: it keeps its pause and the free cursor
     this.paused = G.Modal.pausesAll(); this.state = "GAMEPLAY";
@@ -3893,7 +3902,9 @@ G.onReloadPress = function () { if (G.Game.playing() && G.Game.reload() === "ful
 // G.Modal, which tells G.Input to expect the unlock, and never land here.
 G.onPointerLockLost = function () {
   const Game = G.Game;
-  if (Game.state === "GAMEPLAY" && !Game.paused && !G.Modal.isOpen()) Game.pause();
+  // (2026-11-30: only with desktop controls -- a touch screen never holds the lock; and not just after a resume)
+  if (G.Input.mode !== "desktop") return;
+  if (Game.state === "GAMEPLAY" && !Game.paused && !G.Modal.isOpen()) Game.pause("pointerlock");
 };
 
 // ---------------- Boot ----------------

@@ -326,6 +326,9 @@ G.CONFIG = {
     remindAfterDays: 7,             // no backup file for this long, with new progress: a word in the Main Menu
     remindEveryDays: 3,             // ...not more often than this
   },
+  // (2026-11-30 bugfix) a pause that is not the player's own (a desktop's view lock lost) is refused for this
+  // long after a resume -- js/game.js pause(reason)
+  pause: { resumeGuardMs: 500 },
   // (expansion, round 2) what the game keeps for a bug report (js/diag.js, js/bugreport.js)
   diag: {
     logs: 200,                      // console lines kept
