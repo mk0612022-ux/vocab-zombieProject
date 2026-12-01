@@ -1,0 +1,288 @@
+﻿## UA: device guessed from its name -- 7 lines
+  js\bugreport.js:88  ua: navigator.userAgent, width: innerWidth, height: innerHeight, screen: screen.width + "x" + screen.height, dpr: devicePixelRatio,
+  js\core.js:632  const ipadDesktop = /Macintosh/.test(e.ua || "") && tp > 1;
+  js\core.js:637  return G.handheldFrom({ coarse: mm("(pointer: coarse)"), noHover: mm("(hover: none)"), touchPoints: navigator.maxTouchPoints || 0, width: window.innerWidth, ua: navigator.userAgent || "" });
+  js\dataui.js:209  safari() { return /Safari\//.test(navigator.userAgent) && !/Chrome\/|CriOS\/|Edg\/|Firefox\//.test(navigator.userAgent) && !navigator.standalone; },
+  js\savefile.js:101  const ua = navigator.userAgent;
+  js\savefile.js:102  const os = /iPhone/.test(ua) ? "iPhone" : /iPad/.test(ua) || (/Macintosh/.test(ua) && G.isHandheld()) ? "iPad" : /Android/.test(ua) ? "Android"
+  js\savefile.js:103  : /Windows/.test(ua) ? "Windows" : /Macintosh/.test(ua) ? "Mac" : /Linux/.test(ua) ? "Linux" : "";
+## pointer lock -- 18 lines
+  js\core.js:713  document.addEventListener("pointerlockchange", () => {
+  js\core.js:718  if (this.pointerLocked && G.Game && !G.Game.playing()) { this.exitPointerLock(); return; }
+  js\core.js:780  requestPointerLock() {
+  js\core.js:782  if (!el.requestPointerLock) return;
+  js\core.js:784  const p = el.requestPointerLock();
+  js\core.js:788  exitPointerLock() {
+  js\core.js:789  if (!document.exitPointerLock) return;
+  js\core.js:791  document.exitPointerLock();
+  js\game.js:178  if (this.state === "GAMEPLAY" && !this.paused && !G.Modal.isOpen() && G.Input.mode === "desktop") G.Input.requestPointerLock();
+  js\game.js:230  G.Input.exitPointerLock();
+  js\game.js:475  if (G.Input.mode === "desktop") G.Input.requestPointerLock();
+  js\game.js:2233  G.Input.exitPointerLock();
+  js\game.js:2258  G.Input.exitPointerLock();
+  js\game.js:2287  G.Input.exitPointerLock();
+  js\modal.js:38  G.Input.exitPointerLock();
+  js\modal.js:54  if (G.Input.mode === "desktop") G.Input.requestPointerLock();
+  js\study.js:211  G.Input.exitPointerLock();
+  js\study.js:291  if (G.Input.mode === "desktop") G.Input.requestPointerLock();
+## APIs Safari may lack (need a check) -- 3 lines
+  js\core.js:625  try { if (navigator.vibrate) navigator.vibrate(strong ? 12 : 7); } catch (e) { /* not allowed here */ }
+  js\savefile.js:124  try { await navigator.share({ files: [f] }); return "shared"; }
+  js\tips.js:54  if (navigator.vibrate) try { navigator.vibrate(8); } catch (err) { /* not allowed */ }
+## audio context made or resumed -- 9 lines
+  js\audio.js:56  document.addEventListener("visibilitychange", () => { if (!document.hidden && this.ctx && this.ctx.state !== "running") this.ctx.resume().catch(() => {}); });
+  js\audio.js:74  const p = this.ctx.resume();
+  js\audio.js:81  const AC = window.AudioContext || window.webkitAudioContext;
+  js\game.js:3889  if (e.code === G.save.settings.keybinds.pause && performance.now() - (Game._pausedAt || 0) > 250) Game.resume();
+  js\game.js:3923  else if (Game.state === "PAUSE") Game.resume();
+  js\gamepad.js:250  if (G.Game.state === "PAUSE" && G.UI._currentScreen === "screen-pause") { G.Game.resume(); return; }
+  js\ui.js:545  this.el("btn-resume").onclick = () => G.Game.resume();
+  js\ui.js:547  this.el("btn-pause-tutorial").onclick = () => { G.Tutorial.reset(); G.Tutorial.startRun(G.Game); G.Game.resume(); };
+  js\ui.js:570  if (scp) scp.onclick = () => G.Dialog.confirm({ icon: "💾", title: G.T("pause.storyCheckpointQ"), text: G.T("pause.storyQuitText") }, () => { G.Game.resume(); G.Game.retry(); });
+## waits on an event that may not come -- 4 lines
+  js\bugreport.js:309  const rep = await this.finished();
+  js\bugreport.js:313  const rep = await this.finished();
+  js\trainingyard.js:811  if (!r || r.game !== game || r.finished) return;
+  js\trainingyard.js:844  run.finished = true;
+## innerHTML (escaped?) -- 180 lines
+  js\abilityui.js:43  this.el("hive-detail").innerHTML = "";
+  js\abilityui.js:46  this.el("hive-replace").innerHTML = "";
+  js\abilityui.js:49  wrap.innerHTML = ids.map((id, i) => {
+  js\abilityui.js:131  rep.innerHTML = `<div class="hive-full">${esc(T("hive.full"))}</div><div class="hive-slots">${AB().slots.map((s, j) => {
+  js\abilityui.js:157  box.innerHTML = `<div class="hd-ico">${d.icon}</div><div class="hd-text">
+  js\abilityui.js:190  bar.innerHTML = slots.map((s, i) => {
+  js\abilityui.js:223  wrap.innerHTML = ids.map((id, i) => {
+  js\abilityui.js:256  if (!slots.length) { box.innerHTML = `<h4>${esc(T("pause.abilities"))}</h4><div class="pause-perk-detail">${esc(T("pause.noAbilities"))}</div>`; return; }
+  js\abilityui.js:257  box.innerHTML = `<h4>${esc(T("pause.abilities"))}</h4><div class="pause-perk-icons">${slots.map((s, i) => {
+  js\abilityui.js:265  detail.innerHTML = `<b>${d.icon} ${esc(AB().name(id))}</b> <span class="pp-lvl">${esc(T("ability.cd", { s: d.cd }))}</span><br>${esc(AB().desc(id))}`;
+  js\attachments.js:700  el.innerHTML = `<b>${esc(T("unlock.title"))}</b><br>${list}`;
+  js\boot.js:177  $("boot-tip-text").innerHTML = `<b class="bt-word"${w.wa}>${w.html}</b>${w.pos ? ` <span class="pos-tag">(${esc(w.pos)})</span>` : ""} <span class="bt-sep">—</span> <span${w.ma}>${w.mhtml}</span>`;
+  js\boot.js:231  box.innerHTML = "";
+  js\boot.js:243  el.innerHTML = (w.html || esc(w.word)) + (w.pos ? ` <span class="pos-tag">(${esc(w.pos)})</span>` : "");
+  js\bosscodex.js:37  grid.innerHTML = defs.map((d) => {
+  js\bosscodex.js:70  this.el("codex-d-thai").innerHTML = G.Bosses.meaningHtml(d);
+  js\bosscodex.js:74  this.el("codex-d-moves").innerHTML = this.codexMoves(d).map((m, i) =>
+  js\bugreport.js:265  $("bug-report-body").innerHTML = `
+  js\bugreport.js:274  $("bug-report-btns").innerHTML = `<button class="btn btn-primary" type="button" id="btn-rp-save">${esc(T("report.save"))}</button><button class="btn" type="button" id="btn-rp-copy">${esc(T("report.
+  js\bugreport.js:331  box.innerHTML = list.length ? list.map((r) => P.row({
+  js\campstyle.js:62  $("camp-style-opts").innerHTML = ["adaptive", "classic", "custom"].map((s) => opt("style", s, p.style === s, T("camp.style." + s), T("camp.styleDesc." + s))).join("");
+  js\campstyle.js:65  custom.innerHTML = `<div class="learn-h">${esc(T("learn.clueHead"))}</div><div class="learn-row">${Object.keys(G.Learn.CLUES).map((c) => { const why = G.Learn.clueWhyNot(c); return opt("clue", c, !w
+  js\campstyle.js:68  $("camp-style-reload").innerHTML = opt("reload", "1", p.reload, T("camp.reload"), T("camp.reloadDesc"));
+  js\customvocab.js:281  sel.innerHTML = G.CustomVocab.LEVEL_KEYS.map((k) => `<option value="${k}">${G.CustomVocab.levelName(k)}</option>`).join("");
+  js\customvocab.js:286  ps.innerHTML = `<option value="">${G.T("cv.posNone")}</option>` + G.POS.ORDER.concat(["n/v", "n/adj", "v/adj"]).map((c) =>
+  js\customvocab.js:290  tp.innerHTML = `<option value="">${G.T("cv.topicNone")}</option>` + G.WORD_TOPICS.map((t) => `<option value="${G.escapeHtml(t)}">${G.escapeHtml(G.topicLabel(t))}</option>`).join("");
+  js\customvocab.js:296  s.innerHTML = opts;
+  js\customvocab.js:301  tabs.innerHTML = G.CustomVocab.LEVEL_KEYS.map((k) =>
+  js\customvocab.js:309  document.getElementById("cv-list").innerHTML = list.length
+  js\cutscene.js:593  E.thai.innerHTML = kind === "death" ? "" : G.Bosses.meaningHtml(def);
+  js\dataui.js:58  box.innerHTML = list.length ? list.map((r) => P.row({
+  js\debug.js:203  this.el.innerHTML = L.join("\n");
+  js\dialog.js:35  body.innerHTML = o.body || "";
+  js\dialog.js:39  btns.innerHTML = o.buttons.map((b, i) => `<button class="btn${b.primary ? " btn-primary" : ""}${b.danger ? " btn-danger" : ""}" data-i="${i}"${b.cancel ? " data-pad-back" : ""}${b.disabled ? " disabled
+  js\explain.js:515  v.el.innerHTML = `<div class="xp ${ex.right ? "xp-ok" : "xp-bad"}">${G.Explain.html(ex, v.full)}
+  js\explain.js:565  el.innerHTML = G.Explain.cardHtml(c.ex, c.xs);
+  js\explain.js:571  hide() { clearTimeout(this._t); this.cur = null; const el = document.getElementById("hud-xcard"); if (el) { el.className = "hud-xcard hidden"; el.innerHTML = ""; } },
+  js\floor3.js:271  box.innerHTML = `<h4>${esc(T("f3.title", { d: rows.filter((r) => r.done).length, n: rows.length }))}</h4>` +
+  js\forge.js:263  document.getElementById("forge-info").innerHTML = infoHtml(game, sel);
+  js\gametips.js:42  el.innerHTML = `<div class="gt-head"><span class="gt-icon" id="gt-icon" aria-hidden="true"></span><b id="gt-title"></b></div><p id="gt-text"></p>
+  js\gametips.js:62  $("gt-ok").innerHTML = esc(T("tip.ok")) + k("KeyH", "H");
+  js\gametips.js:63  $("gt-off").innerHTML = esc(T("tip.off")) + k("KeyN", "N");
+  js\hud.js:113  $("hud-slots").innerHTML = this.slotRowHTML(p.cells || []);
+  js\hud.js:153  $("hud-slots").innerHTML = "";
+  js\hudcfg.js:157  perks.innerHTML = ["perk_speed", "perk_armor", "extra_slot", "focus_time"].map((id) => `<span class="hud-perk">${G.PERK_BY_ID[id].icon}</span>`).join("");
+  js\hudcfg.js:211  rows.innerHTML = ["all"].concat(this.PARTS).map((p) => {
+  js\journal.js:32  body.innerHTML = G.VocabCard ? G.VocabCard.markNote(bodyHtml(note.text), levelKey) : bodyHtml(note.text);
+  js\journal.js:65  this.el("journal-tabs").innerHTML = LEVELS.map(([key, id]) => {
+  js\journal.js:75  if (!notes.length) { list.innerHTML = `<p class="journal-empty">${esc(G.T("journal.soon"))}</p>`; return; }
+  js\journal.js:76  list.innerHTML = notes.map((n, i) => {
+  js\lobby.js:147  root.innerHTML = `
+  js\lobby.js:199  q(".lobby-logo").innerHTML = T("menu.title");
+  js\lobby.js:204  if (h) h.innerHTML = `<span class="kb-only">${T("lobby.hint.kb")}</span><span class="pad-only">${T("lobby.hint.pad")}</span><span class="touch-only">${T("lobby.hint.touch")}</span>`;
+  js\lobby.js:205  q(".lobby-footer").innerHTML = `<span data-version>${esc(G.Updater ? G.Updater.label() : "")}</span> · ${T("menu.madeWith")}`;
+  js\lobby.js:253  el.innerHTML = `<b>\u{1F507} ${esc(G.T("lobby.noVoiceTitle", { lang }))}</b><span>${esc(G.T("settings.noVoice", { lang }))}</span><button class="ln-x" type="button" aria-label="${esc(G.T("common.close"
+  js\lobby.js:258  track.innerHTML = this.cardsFor(this.tab);
+  js\lobby.js:267  this.el("lobby-dots").innerHTML = this.modes().map(() => "<i></i>").join("");
+  js\lobby.js:302  if (this.locked(m)) el.innerHTML = `<span class="lc-lock">🔒 ${G.escapeHtml(T("lobby.lockedShort"))}</span>`;
+  js\lobby.js:305  el.innerHTML = `<button class="lobby-cp-btn" id="lobby-cp-btn">▶ ${G.escapeHtml(T("lobby.continueWave", { n: cp.wave }))}</button>` +
+  js\lobby.js:309  else el.innerHTML = `<span class="kb-only"><kbd>Enter</kbd></span><span class="pad-only"><kbd class="pad-a">A</kbd></span><span class="touch-only">${G.escapeHtml(T("lobby.tapAgain"))}</span> ${G.escape
+  js\lobby.js:337  this.el("lp-stats").innerHTML = this.stats(m).map(([k, v]) => `<div class="lp-stat"><span class="lp-stat-v">${G.escapeHtml(String(v))}</span><span class="lp-stat-k">${G.escapeHtml(k)}</span></div>`).jo
+  js\mainmenu.js:167  root.innerHTML = `
+  js\perfoffer.js:33  card.innerHTML = `<span class="po-text"></span><span class="po-btns"><button type="button" class="btn btn-primary po-yes"></button><button type="button" class="btn po-no"></button></span>`;
+  js\perfoffer.js:55  gl.innerHTML = `<span class="gn-text"></span><button type="button" class="btn btn-primary gn-reload"></button>`;
+  js\practice.js:108  wrap.innerHTML = `
+  js\practice.js:197  $("practice-feedback").innerHTML = "";
+  js\practice.js:251  fb.innerHTML = `<div class="qf-line">${esc(head)}</div><div class="qf-xp"></div>`;
+  js\progress.js:121  body.innerHTML = this.tab === "game" ? this.gameHtml(this.gameData()) : this.learnHtml(this.data());
+  js\questions.js:246  p.innerHTML = q.prompt.listen
+  js\questions.js:255  box.innerHTML = '<div class="q-pad"></div>';
+  js\questions.js:271  box.innerHTML = q.choices.map((c, k) => `<button class="${cls}${c.lang === "th" ? " th" : c.lang === "zh-Hans" ? " zh" : ""}" data-k="${k}" lang="${c.lang}" type="button"><b>${k + 1}</b><span>${c.h
+  js\quiz.js:112  el("quiz-feedback").innerHTML = "";
+  js\quiz.js:187  fb.innerHTML = `<div class="qf-line">${esc(head)}</div><div class="qf-xp"></div>`;
+  js\quiz.js:220  box.innerHTML = (wrong.length
+  js\quiz.js:228  row.innerHTML = G.Explain.html(right[+b.dataset.r].ex, open);
+  js\settings.js:82  $("set-cats").innerHTML = CATS.map((c) => `<button type="button" role="tab" class="set-cat${c.id === this.cat ? " on" : ""}" id="set-cat-${c.id}" data-cat="${c.id}" aria-selected="${c.id === this.cat
+  js\settings.js:84  wrap.innerHTML = CATS.map((c) => `<section class="set-sec${c.id === this.cat ? "" : " hidden"}" id="set-sec-${c.id}" role="tabpanel" aria-labelledby="set-cat-${c.id}">
+  js\settings.js:540  $("privacy-body").innerHTML = T("privacy.body");
+  js\spell.js:282  root.innerHTML = `<div class="spad-clue" lang="th"></div><div class="spad-slots" aria-live="polite"></div>
+  js\spell.js:467  if (py) clue.innerHTML = `<ruby>${esc(this.clue)}<rt>${esc(py)}</rt></ruby>`; else clue.textContent = this.clue || "";
+  js\spell.js:477  slots.innerHTML = this.feedback.parts.map((p) => `<span class="sp-slot ${p.cls}">${p.cls === "miss" ? "" : esc(p.ch)}</span>`).join("");
+  js\spell.js:496  slots.innerHTML = html;
+  js\spell.js:513  tiles.innerHTML = this.tiles.map((t, i) => `<button class="sp-tile${t.used ? " used" : ""}${i === this.cursor && this.opts.showCursor && this.opts.showCursor() ? " cursor" : ""}" data-t="${i}" ${t.used
+  js\spell.js:518  tiles.innerHTML = ACCENTS.map((a) => `<button class="sp-tile sp-acc" type="button" data-acc="${a}" tabindex="-1" aria-label="${esc(T("spell.accent", { c: a }))}">${a}</button>`).join("");
+  js\spell.js:529  this.el("actions").innerHTML = acts.map((a) => `<button class="sp-act" data-act="${a.id}" aria-label="${esc(a.aria || a.label)}"${a.id === "back" ? " data-pad-back" : ""}>${esc(a.label)}</button>`).joi
+  js\spell.js:534  msg.innerHTML = `<span class="sp-right">${esc(T("spell.correctIs"))} <b${wl}>${esc(this.feedback.answer)}</b></span>` + (this.feedback.extra ? `<span class="sp-stress">${this.feedback.extra}</span>` : 
+  js\spell.js:537  msg.innerHTML = `<span class="sp-right">${esc(T("spell.accentNote"))} <b${wl}>${esc(this.accentNote.word)}</b></span>`;
+  js\statcard.js:102  if (hudFor !== key) { el.innerHTML = html(def, { compare: against }); hudFor = key; }
+  js\statcard.js:109  if (el) { el.classList.add("hidden"); el.innerHTML = ""; }
+  js\study.js:236  $("study-result-stats").innerHTML = rows.map(([k, v]) => `<div class="sr-stat"><b>${esc(v)}</b><span>${esc(k)}</span></div>`).join("");
+  js\study.js:242  $("study-result-missed").innerHTML = missed.length
+  js\study.js:250  $("study-result-btns").innerHTML = btns.join("");
+  js\study.js:321  $("learn-modes").innerHTML = presets.map((x) => { const why = G.Learn.whyNot(x); return opt("preset", x.id, !why && x.id === p.preset, T("learn.preset." + x.id), why || T("learn.presetDesc." + x.id), f
+  js\study.js:325  custom.innerHTML = `<div class="learn-h">${esc(T("learn.clueHead"))}</div><div class="learn-row">${Object.keys(G.Learn.CLUES).map((c) => { const why = G.Learn.clueWhyNot(c); return opt("clue", c, !why 
+  js\study.js:327  $("learn-levels").innerHTML = levels.map((l) => opt("level", l.id, !p.from.topic && l.id === p.from.level, l.name, T("learn.words", { n: G.WordBank.count(l.id) }), true)).join("");
+  js\study.js:328  $("learn-topics").innerHTML = G.WORD_TOPICS.filter((t) => topicCount[t]).map((t) => opt("topic", t, p.from.topic === t, G.topicLabel(t), T("learn.words", { n: topicCount[t] }), true)).join("");
+  js\study.js:362  $("study-intro-text").innerHTML = lines.map((l) => `<li>${esc(l)}</li>`).join("");
+  js\trainingyard.js:629  root.innerHTML = `<div class="tt-spot" id="tt-spot"></div><div class="tt-box" id="tt-box" role="dialog" aria-modal="true" aria-labelledby="tt-title"><div class="tt-count" id="tt-count"></div><b 
+  js\trainingyard.js:637  $("tt-text").innerHTML = fill("train.tour." + id + ".text");
+  js\trainingyard.js:638  $("tt-next").innerHTML = esc(T(i === TOUR.length - 1 ? "train.tour.done" : "train.tour.next")) + `<span class="kbd-only dlg-key"> (Enter)</span>`;
+  js\trainingyard.js:639  $("tt-skip").innerHTML = esc(T("train.tour.skip")) + `<span class="kbd-only dlg-key"> (Esc)</span>`;
+  js\trainingyard.js:693  el.innerHTML = `<div class="htr-top"><span class="htr-step" id="htr-step"></span></div><div class="htr-title" id="htr-title"></div><div class="htr-text" id="htr-text"></div>
+  js\trainingyard.js:699  ar.innerHTML = `<svg viewBox="0 0 24 24"><path d="M4 12h12M11 6l6 6-6 6"/></svg>`;
+  js\trainingyard.js:710  $("htr-text").innerHTML = fill("train." + id + ".text");
+  js\trainingyard.js:713  if (r.hintOn) hint.innerHTML = "💡 " + fill("train." + id + ".hint");
+  js\trainingyard.js:722  $("htr-lines").innerHTML = L.map(([text, ok]) => `<li class="${ok ? "ok" : ""}"><span aria-hidden="true">${ok ? "✔" : "○"}</span> ${esc(text)}</li>`).join("");
+  js\ui.js:177  wrap.innerHTML = "";
+  js\ui.js:183  card.innerHTML = `
+  js\ui.js:236  content.innerHTML = `<div class="lb-group">${esc(T("leaderboard.gameHead"))}</div><div class="leaderboard-tabs">${tabs(game)}</div>
+  js\ui.js:251  content.innerHTML = (G.shownAchievements ? G.shownAchievements() : G.ACHIEVEMENTS).map((a) => {          // (story round 11: Story Mode's while it is there)
+  js\ui.js:268  toast.innerHTML = `<b>${G.T("achievements.unlocked")}</b><br>${a.icon} ${a.name}`;
+  js\ui.js:302  tabs.innerHTML = G.LEVELS.map((l) => `<div class="tab-btn ${l.id === levelId ? "active" : ""}" data-id="${l.id}">${G.T("common.levelNamed", { n: l.id, name: l.name })}</div>`).join("");
+  js\ui.js:334  this.el("vocablog-content").innerHTML = `<div class="vocab-grid">${items}</div>`;
+  js\ui.js:344  tabs.innerHTML = G.LEVELS.map((l) => `<div class="tab-btn ${l.id === levelId ? "active" : ""}" data-id="${l.id}">${G.T("common.levelNamed", { n: l.id, name: l.name })}</div>`).join("");
+  js\ui.js:377  this.el("weaponlog-content").innerHTML = html;
+  js\ui.js:428  sel.innerHTML = `<option value="practice">${G.T("import.destPractice")}</option>` +
+  js\ui.js:432  this.el("import-summary").innerHTML = `<div class="sum-head">${G.escapeHtml(G.T("import.langs", { pair: G.Lang.label(L.wl) + " → " + G.Lang.label(L.ml) }))}</div>`;
+  js\ui.js:461  prev.innerHTML = pairs.length
+  js\ui.js:522  this.el("import-summary").innerHTML = html;
+  js\ui.js:524  this.el("import-preview").innerHTML = "";
+  js\ui.js:533  wrap.innerHTML = ids.length ? ids.map((id) => {
+  js\ui.js:585  statsWrap.innerHTML = ["score", "wave", "correct", "wrong", "money"].map((k) =>
+  js\ui.js:596  reviewWrap.innerHTML = bossHtml + (sorted.length
+  js\ui.js:611  box.innerHTML = `<span class="st-label">${G.T("shop.noLimit")}</span>`;
+  js\ui.js:615  box.innerHTML = `<span class="st-label">${G.T("shop.timerLabel")}</span> <b class="st-num">${s}</b><span class="st-unit">s</span>` +
+  js\ui.js:634  grid.innerHTML = "";
+  js\ui.js:645  div.innerHTML = `<div class="shop-item-title">${o.icon ? `<span class="shop-icon">${o.icon}</span>` : ""}${o.title}</div>
+  js\ui.js:692  div.innerHTML = `<div class="shop-item-title">${G.escapeHtml(d.name)}</div><div class="shop-item-level">${G.escapeHtml(G.T("shop.attach"))}</div><div class="shop-item-desc">${on}</div><button class="btn" 
+  js\ui.js:705  div.innerHTML = `<div class="shop-item-title">⚒ ${G.escapeHtml(r.name)}</div><div class="shop-item-level">${G.escapeHtml(G.T("forge.title"))}</div><div class="shop-item-desc">${G.escapeHtml(r.desc)}</div>
+  js\ui.js:720  this.el("crate-weapon-stats").innerHTML = G.StatCard.html(weaponDef, { compare: G.StatCard.held(), name: false });
+  js\ui.js:744  this.el("inv-new").innerHTML = `
+  js\ui.js:758  this.el("inv-slots").innerHTML = pl.gunSlots.map((id, i) => {
+  js\ui.js:779  row.innerHTML = G.Hud.slotRowHTML(G.Hud.cellsOf(g));
+  js\ui.js:820  if (mHtml) this.el("hud-meaning").innerHTML = mHtml; else this.el("hud-meaning").textContent = p.currentMeaning || "-";
+  js\ui.js:837  if (e && e.pinyin) sub.innerHTML = `<ruby>${esc(p.clueSub)}<rt>${esc(e.pinyin)}</rt></ruby>`; else sub.textContent = p.clueSub || "";
+  js\ui.js:909  wrap.innerHTML = ids.map((id) => `<span class="hud-perk${state(id)}" title="${G.escapeHtml(G.Perks.name(id))}">${G.PERK_BY_ID[id].icon}${pl.perks[id] > 1 ? `<sub>${pl.perks[id]}</sub>` : ""}</span>`).join
+  js\ui.js:917  if (!ids.length) { box.innerHTML = `<h4>${G.T("pause.perks")}</h4><div class="pause-perk-detail">${G.T("pause.noPerks")}</div>`; return; }
+  js\ui.js:918  box.innerHTML = `<h4>${G.T("pause.perks")}</h4><div class="pause-perk-icons">${ids.map((id) =>
+  js\ui.js:925  detail.innerHTML = `<b>${def.icon} ${G.escapeHtml(G.Perks.name(id))}</b> <span class="pp-lvl">${G.T("shop.perkLevel", { l: lvl, m: def.max })}</span><br>${G.Perks.describe(id, lvl)}`;
+  js\ui.js:938  box.innerHTML = `<h4>${G.T("obj.title", { d: rows.filter((r) => r.done).length, n: rows.length })}</h4>` +
+  js\ui.js:957  box.innerHTML = `<svg class="hud-scope-svg" viewBox="-50 -50 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+  js\ui.js:991  wrap.innerHTML = hand.map((w, i) => `
+  js\ui.js:1015  el.querySelector(".mc-face").innerHTML =
+  js\ui.js:1028  this.el("mystery-result-stats").innerHTML = G.StatCard.html(picked, { compare: G.StatCard.held(), name: false });
+  js\ui.js:1052  el.innerHTML = `<div class="pb-title">${subtitle || G.T("banner.unlocked")}</div><div class="pb-name">${name}</div>`;
+  js\ui.js:1153  wrap.innerHTML = (choices || []).map((c, i) => `<div class="hud-boss-choice" role="button" data-idx="${i}"><b>[${i + 1}]</b>${G.escapeHtml(c)}</div>`).join("");
+  js\ui.js:1165  this.el("hud-challenge-reveal").innerHTML = "";
+  js\ui.js:1185  r.innerHTML = `<div class="qf-line">${esc(right ? T("quiz.right") : k === -1 ? T("quiz.timeUp", { a: ans }) : T("quiz.wrong", { a: ans }))}</div><div class="qf-xp"></div>`;
+  js\updater.js:288  $("upd-changes").innerHTML = changes.length ? changes.map((c) => "<li>" + G.escapeHtml(c) + "</li>").join("") : "<li>" + G.escapeHtml(T("update.noNotes")) + "</li>";
+  js\vocabcard.js:131  $("vocab-card-body").innerHTML = this.cardHtml(pair);
+  js\vocabcard.js:153  $("word-peek-body").innerHTML = this.miniHtml(pair, { form });
+  js\lab\sound.js:107  out.innerHTML = `<table><tr><th>${esc(G.T("slab.family"))}</th><th>n</th><th>${esc(G.T("slab.median"))}</th><th>${esc(G.T("slab.before"))}</th><th>${esc(G.T("slab.after"))}</th><th>${esc(G.T("slab.
+  js\lab\sound.js:138  el.innerHTML = `<h3>${esc(T("slab.title"))}</h3>
+  js\lab\weapons.js:98  el.innerHTML = `<h3>${esc(T("lab.title"))}</h3><div id="wlab-state"></div>
+  js\lab\weapons.js:139  if (!box || !A || this.cur.startsWith("melee:")) { if (box) box.innerHTML = ""; return; }
+  js\lab\weapons.js:152  box.innerHTML = html;
+  js\lab\zombies.js:240  el.innerHTML = `<h3>${esc(T("zlab.title"))}</h3>
+  js\story\assist.js:144  if (l !== lastLabel) { btn.innerHTML = l; lastLabel = l; btn.title = T("story.assist.title"); btn.setAttribute("aria-label", T("story.assist.title")); }
+  js\story\dialogue.js:116  el.innerHTML = `<div class="sd-head"><span class="sd-who" id="sd-who"></span><button type="button" class="sd-lvl" id="sd-lvl"></button></div>`
+  js\story\dialogue.js:134  hold.innerHTML = `<i class="sh-ring" id="sh-ring"></i><span id="sh-text"></span>`;
+  js\story\dialogue.js:147  $("sd-line").innerHTML = mark(text);
+  js\story\dialogue.js:148  $("sd-subwrap").innerHTML = subHtml(it.line, it.vars, text);
+  js\story\escort.js:292  chip.innerHTML = `<div class="se-top"><span class="se-name" id="se-name"></span><span class="se-ext" id="se-ext" aria-hidden="true">🧯</span></div><div class="se-bar"><i id="se-fill"></i></div><
+  js\story\interact.js:122  el.innerHTML = `<div class="sq-ring"><i class="sq-mark"></i><i class="sq-close" id="sq-close"></i></div><div class="sq-text" id="sq-text"></div>`;
+  js\story\lexilens.js:87  el.innerHTML = `<div class="ls-line">${esc(text)}</div>${D.subHtml(cur.key, cur.vars, text, "ls-sub")}`;
+  js\story\notebook.js:59  el.innerHTML = `<div class="snb-head"><div class="snb-kicker">${esc(T("story.chapterN", { n: c.n }))} · ${esc(T(c.title))}</div>`
+  js\story\notebook.js:83  el.innerHTML = `<div class="snb-head"><div class="snb-kicker">${esc(T("story.nb.title"))}</div><h2 id="snb-title">${x.icon} ${esc(T(r.title || "story.item." + x.id))}</h2></div>`
+  js\story\pa.js:112  el.innerHTML = `<div class="spa-head"><span class="spa-brand">SMART PA</span><span class="spa-by">${esc(T("story.pa.by"))}</span><span class="spa-state${s.done ? " ok" : ""}">${esc(T(s.done ? "story
+  js\story\phone.js:101  toastEl.innerHTML = `<span class="st-app">${st.toast.own ? "" : "📱 "}${esc(st.toast.app)}</span><span class="st-text">${esc(text)}</span>${key ? `<span class="st-key">${esc(T("story.phone.openKe
+  js\story\phone.js:110  el.innerHTML = `<div class="sp-box" id="story-phone-box" role="dialog" aria-modal="true" aria-labelledby="sp-title">`
+  js\story\phone.js:188  $("sp-tabs").innerHTML = list.map((t, i) => {
+  js\story\phone.js:205  b.innerHTML = body;
+  js\story\phone.js:210  $("sp-close").innerHTML = esc(T("story.phone.close")) + (kb.phone ? `<span class="kbd-only dlg-key"> (${esc(G.keyLabel(kb.phone))})</span>` : "");
+  js\story\pick.js:87  el.innerHTML = `<div class="spk-head"><span class="spk-icon" aria-hidden="true">${esc(o.icon || "💊")}</span><h3>${esc(T(o.title || "story.pick.title"))}</h3></div>
+  js\story\principal.js:439  if (shieldEl.innerHTML !== html) shieldEl.innerHTML = html;
+  js\story\push.js:198  ring.innerHTML = `<svg viewBox="0 0 40 40" aria-hidden="true"><circle class="spu-bg" cx="20" cy="20" r="16"/><circle class="spu-fg" cx="20" cy="20" r="16"/></svg>`;
+  js\story\screen.js:43  if (html) e.innerHTML = html;
+  js\story\screen.js:68  title.innerHTML = `<div class="stt-main">${esc(main)}</div>${sub ? `<div class="stt-sub">${esc(sub)}</div>` : ""}${local && local !== sub ? `<div class="stt-local" lang="${esc(G.lang)}">${esc(loc
+  js\story\summary.js:127  el.innerHTML = `<div class="ssum-head"><div class="ssum-kicker">${esc(T("story.chapterN", { n: c.n }))}</div>`
+  js\story\wheellock.js:139  el.innerHTML = `<div class="sl-head">${esc(T("story.lock.title"))}</div>`
+## JSON.parse -- 19 lines
+  js\attachments.js:257  try { const own = JSON.parse(localStorage.getItem("vz-ads-tune") || "{}"); if (own && own[k]) return own[k]; } catch (e) { /* none kept */ }
+  js\bugreport.js:27  const lsAll = (kind) => { try { return JSON.parse(localStorage.getItem(names.ls + kind) || "[]"); } catch (e) { return []; } };
+  js\checkpoint.js:32  const copy = (o) => JSON.parse(JSON.stringify(o));
+  js\core.js:252  s.attach = G.Attach ? G.Attach.normalize(s.attach) : (s.attach && typeof s.attach === "object" ? s.attach : JSON.parse(JSON.stringify(def.attach)));
+  js\core.js:457  G.save = raw ? G.normalizeSave(JSON.parse(raw)) : G.defaultSave();
+  js\forge.js:381  function state() { return JSON.parse(JSON.stringify(run)); }
+  js\game.js:327  this._restoring = JSON.parse(JSON.stringify(cp));
+  js\gunvoice.js:110  VOICES.H = JSON.parse(JSON.stringify(VOICES.G));
+  js\gunvoice.js:111  VOICES.I = JSON.parse(JSON.stringify(VOICES.G));
+  js\gunvoice.js:132  VOICES.H = JSON.parse(JSON.stringify(VOICES.G));
+  js\gunvoice.js:166  const v = JSON.parse(JSON.stringify(VOICES[I.proto]));
+  js\savefile.js:152  try { return JSON.parse(json); } catch (e) { throw fail("save.errCorrupt"); }
+  js\savefile.js:156  try { o = JSON.parse(text); } catch (e) { throw fail("save.errJson"); }
+  js\savefile.js:324  return G.normalizeSave(JSON.parse(JSON.stringify(out)));
+  js\savemanager.js:164  if (raw) { try { const o = JSON.parse(raw); list.push({ kind: "flat", data: o, rev: revOf(o), text: raw }); } catch (e) { /* the other copy, if any */ } }
+  js\savemanager.js:165  if (rec) { try { list.push({ kind: "idb", data: JSON.parse(rec.json), rev: rec.rev, text: rec.json }); } catch (e) { if (raw) keepAside(rec.json); } }
+  js\savemanager.js:254  const lsSnaps = () => { try { return JSON.parse(localStorage.getItem(names.snaps) || "[]"); } catch (e) { return []; } };
+  js\savemanager.js:317  await adopt(toSave(JSON.parse(rec.json)), "restore");
+  js\lab\weapons.js:161  try { own = JSON.parse(localStorage.getItem("vz-ads-tune") || "{}") || {}; } catch (e) { own = {}; }
+## localStorage / sessionStorage -- 14 lines
+  js\attachments.js:257  try { const own = JSON.parse(localStorage.getItem("vz-ads-tune") || "{}"); if (own && own[k]) return own[k]; } catch (e) { /* none kept */ }
+  js\bugreport.js:27  const lsAll = (kind) => { try { return JSON.parse(localStorage.getItem(names.ls + kind) || "[]"); } catch (e) { return []; } };
+  js\bugreport.js:32  try { localStorage.setItem(names.ls + kind, JSON.stringify(light)); return; } catch (e) { light.shift(); }
+  js\bugreport.js:53  try { localStorage.removeItem(names.ls + kind); } catch (e) { /* nothing there */ }
+  js\core.js:456  const raw = localStorage.getItem(SAVE_KEY);
+  js\savemanager.js:141  const flatRead = () => { try { return localStorage.getItem(names.flat); } catch (e) { return null; } };
+  js\savemanager.js:142  const flatWrite = (text) => { try { localStorage.setItem(names.flat, text); return true; } catch (e) { return false; } };
+  js\savemanager.js:240  try { localStorage.setItem(names.rescue, text); } catch (e) { /* IndexedDB, below */ }
+  js\savemanager.js:243  const rescueText = () => { try { return localStorage.getItem(names.rescue); } catch (e) { return null; } };
+  js\savemanager.js:254  const lsSnaps = () => { try { return JSON.parse(localStorage.getItem(names.snaps) || "[]"); } catch (e) { return []; } };
+  js\savemanager.js:269  try { localStorage.setItem(names.snaps, JSON.stringify(all)); } catch (e2) { console.warn("Save: no room for a backup", e2); }
+  js\savemanager.js:384  ["flat", "rescue", "snaps"].forEach((k) => localStorage.removeItem(names[k]));
+  js\lab\weapons.js:161  try { own = JSON.parse(localStorage.getItem("vz-ads-tune") || "{}") || {}; } catch (e) { own = {}; }
+  js\lab\weapons.js:172  try { localStorage.setItem("vz-ads-tune", JSON.stringify(own)); } catch (e) { /* a private window: this session only */ }
+## indexedDB -- 2 lines
+  js\savemanager.js:106  const rq = indexedDB.open(name(), 1);
+  js\savemanager.js:122  const t = d.transaction(store, mode);
+## promise without a catch (then only) -- 3 lines
+  js\lobby.js:423  if (opts.then) opts.then();
+  js\savefile.js:174  const readFile = (file) => textOf(file).then(read);
+  js\savemanager.js:133  return (DB.conn ? go(DB.conn) : DB.open().then(go)).catch(() => { if (DB.conn) { DB.conn.close(); DB.conn = null; } return DB.open().then(go); });
+## setInterval -- 7 lines
+  js\audio.js:1241  S.timer = setInterval(() => this._menuTick(), 250);
+  js\boot.js:90  this._tipTimer = setInterval(() => this.tip(), 4200);
+  js\debug.js:114  S.timer = setInterval(() => {
+  js\lobby.js:341  this._clock = setInterval(() => {
+  js\pwa.js:45  setInterval(check, 1000);
+  js\updater.js:77  setInterval(() => this.tick(), 1000);
+  js\story\summary.js:53  const tick = setInterval(() => { if (G.StoryAssist) G.StoryAssist.tick(); if (!G.Quiz.active) clearInterval(tick); }, 200);
+## CSS z-index as a number (not var(--z-...)) -- 54 lines
+## CSS 100vh -- 9 lines
+  css:1696  .hud-challenge-box { width: min(460px, 94vw); max-height: calc(100vh - 24px); overflow-y: auto; }
+  css:1756  .learn-box, .study-intro-box, .study-result-box { display: flex; flex-direction: column; max-height: calc(100vh - 24px); }
+  css:1761  .hud-challenge-box { top: 50%; transform: translate(-50%, -50%); max-height: calc(100vh - 12px); padding: 6px 12px; }
+  css:1929  .boot-panel { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(520px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow-y: auto;
+  css:2212  .home-menu { top: auto; bottom: max(10px, calc(var(--sa-b, 0px) + 8px)); transform: none; width: clamp(280px, 38vw, 380px); padding: 6px; max-height: calc(100vh - 72px);
+  css:3093  .story-pa { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: var(--z-story-window); width: min(640px, calc(100vw - 24px)); max-height: calc(100vh - 
+  css:3124  .story-pick { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: var(--z-story-window); width: min(560px, calc(100vw - 24px)); max-height: calc(100vh 
+  css:3189  .story-summary { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: var(--z-story-window); width: min(680px, calc(100vw - 24px)); max-height: calc(100
+  css:3267  .story-notebook { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 74; width: min(720px, calc(100vw - 24px)); max-height: calc(100vh - 24px);
