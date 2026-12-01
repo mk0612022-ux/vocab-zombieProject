@@ -328,12 +328,17 @@ G.Sky = {
   },
   patchMaterial() {
     // the window's shape on the floor: four panes, the frame and the cross
-    const S = 64, cv = document.createElement("canvas"); cv.width = cv.height = S;
-    const c = cv.getContext("2d");
-    c.fillStyle = "#000"; c.fillRect(0, 0, S, S);
-    c.fillStyle = "#fff";
-    [[5, 5], [34, 5], [5, 34], [34, 34]].forEach(([x, y]) => c.fillRect(x, y, 25, 25));
-    const tex = new THREE.CanvasTexture(cv);
+    // (2026-11-30 bugfix, BUG-009: drawn once and kept for every level -- a material's dispose leaves the textures in
+    // its uniforms alone, so the one drawn for each level stayed on the GPU after it)
+    if (!this._patchTex) {
+      const S = 64, cv = document.createElement("canvas"); cv.width = cv.height = S;
+      const c = cv.getContext("2d");
+      c.fillStyle = "#000"; c.fillRect(0, 0, S, S);
+      c.fillStyle = "#fff";
+      [[5, 5], [34, 5], [5, 34], [34, 34]].forEach(([x, y]) => c.fillRect(x, y, 25, 25));
+      this._patchTex = new THREE.CanvasTexture(cv);
+    }
+    const tex = this._patchTex;
     const u = this.uniforms;
     return new THREE.ShaderMaterial({
       uniforms: { uMoon: u.uMoon, uColor: u.uColor, uMap: { value: tex } },

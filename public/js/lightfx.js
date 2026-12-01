@@ -604,6 +604,10 @@
     anchorTexture() {
       const A = (G.Perf && G.Perf.anchors) || [];
       const n = Math.max(1, A.length);
+      // (2026-11-30 bugfix, BUG-009: the last level's off the GPU first -- the materials that read it went with that
+      // level, and a material's dispose leaves the textures in its uniforms alone: one stayed behind per level)
+      const old = this.au && this.au.tAnchors && this.au.tAnchors.value;
+      if (old && old.dispose) old.dispose();
       this._anchorData = new Uint8Array(n * 4);
       const t = new THREE.DataTexture(this._anchorData, n, 1, THREE.RGBAFormat);
       t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; t.needsUpdate = true;
