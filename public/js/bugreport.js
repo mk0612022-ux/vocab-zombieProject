@@ -94,6 +94,7 @@ G.ReportStore = (function () {
     const s = G.save.settings, r = G.Game.renderer;
     const out = { quality: s.graphicsQuality, fpsCap: s.fpsCap, renderScale: s.renderScale, fps: G.Diag.fps() };
     if (!r) return out;
+    out.pixelRatio = round(r.getPixelRatio(), 2);         // (2026-11-30: the 3D view's pixels a CSS pixel, as drawn)
     const i = r.info, gl = r.getContext(), e = gl.getExtension("WEBGL_debug_renderer_info");
     out.webgl2 = !!r.capabilities.isWebGL2;
     out.calls = i.render.calls; out.triangles = i.render.triangles;
@@ -103,8 +104,30 @@ G.ReportStore = (function () {
   }
   function audio() {
     const A = G.Audio;
-    return { state: A.ctx ? A.ctx.state : "none", playing: A.ctx ? A.counts() : null };
+    // (2026-11-30: and the audio clock -- a context "running" whose time stands still renders nothing)
+    return { state: A.ctx ? A.ctx.state : "none", playing: A.ctx ? A.counts() : null, time: A.ctx ? round(A.ctx.currentTime, 2) : null };
   }
+  // (2026-11-30 bugfix, B9) how the player is controlling it, and whether the page has them: the controls in use and
+  // the setting, the view's lock, the page shown and focused, why it is paused
+  function input() {
+    const I = G.Input, g = G.Game;
+    return { mode: I.padActive ? "controller" : I.mode, controlMode: G.save.settings.controlMode, handheld: G.isHandheld ? G.isHandheld() : null,
+      pointerLocked: !!I.pointerLocked, lockElement: !!document.pointerLockElement, visibility: document.visibilityState, focus: document.hasFocus(),
+      pauseReason: (g && g.pauseReason) || null };
+  }
+  // what is at the middle of the screen: the element a tap there reaches (and the z-index it stands at) -- and
+  // what covers the screen without taking taps (a black screen, a cinematic's bars), which the tap goes through
+  function middle() {
+    const x = innerWidth / 2, y = innerHeight / 2, e = document.elementFromPoint(x, y);
+    const zOf = (el) => { for (let p = el; p && p !== document.body; p = p.parentElement) { const s = getComputedStyle(p); if (s.zIndex !== "auto") return s.zIndex + " " + (p.id || String(p.className).split(" ")[0]); } return "auto"; };
+    const covers = ["story-black", "cine", "loading-overlay", "rotate-overlay"].map((id) => document.getElementById(id) || document.querySelector("." + id))
+      .filter((el) => el && el.getClientRects().length && getComputedStyle(el).visibility !== "hidden" && parseFloat(getComputedStyle(el).opacity) > 0.05)
+      .map((el) => (el.id || el.className) + " z " + getComputedStyle(el).zIndex + " op " + getComputedStyle(el).opacity);
+    return { top: e ? (e.id || e.tagName.toLowerCase()) + "." + String(e.className).split(" ").slice(0, 2).join(".") : null, z: e ? zOf(e) : null, covers };
+  }
+  // Story Mode: the chapter, scene, beat, how long it has waited and for what, a cinematic part, the black screen,
+  // the phone (js/story/story.js debugState)
+  function story() { return G.Story && G.Story.run && G.Story.debugState ? G.Story.debugState() : null; }
   const SETTINGS = ["uiLang", "wordLang", "meaningLang", "controlMode", "campaignStyle", "gameSpeed", "fontSize", "shopTime", "autoReload", "spellReload", "aimAssist", "gore", "reduceMotion",
     "masterVolume", "musicVolume", "weaponsVolume", "sfxVolume", "speechMode", "explainDetail", "autoContinue", "showFpsCounter",
     "tips"];   // (expansion, round 9: the round 7 situation tips)
@@ -157,6 +180,8 @@ G.ReportStore = (function () {
       app: "vocab-zombie", kind: "report", format: 1,
       at: now.toISOString(), local: now.toString(), tzMinutes: -now.getTimezoneOffset(),
       version: safe(version), device: safe(device), graphics: safe(graphics), audio: safe(audio), settings: safe(settings), game: safe(game), hud: safe(hud, null),
+      // (2026-11-30 bugfix, B9: the controls and the page's state, the middle of the screen, Story Mode's place)
+      input: safe(input, null), middle: safe(middle, null), story: safe(story, null),
       errors: G.Diag.errors(), logs: G.Diag.logs(), events: safe(events, []),
     };
   }
@@ -170,7 +195,12 @@ G.ReportStore = (function () {
     head.push(`- Version: ${v.version || "?"} build ${v.build || "?"} commit ${v.commit || "?"} (${v.mode || "?"})`);
     head.push(`- Device: ${d.ua || "?"}, ${d.width}x${d.height} @${d.dpr}, ${d.orientation}, ${d.input}`);
     head.push(`- Graphics: ${x.quality}, cap ${x.fpsCap}, FPS ${fp.avg} avg / ${fp.min} min / ${fp.low1} 1% low, ${fp.slow} slow frames, ${x.calls} calls, ${x.triangles} triangles, ${x.geometries} geometries, ${x.textures} textures, ${x.programs} programs, GPU ${x.gpu || "?"}`);
-    head.push(`- Audio: ${a.state}, ${a.playing ? a.playing.total : 0} playing`);
+    head.push(`- Audio: ${a.state}, ${a.playing ? a.playing.total : 0} playing${a.time != null ? ", clock " + a.time + " s" : ""}`);
+    // (2026-11-30 bugfix, B9) the controls, the page, the middle of the screen, Story Mode's place (none in an older report)
+    const ip = r.input, md = r.middle, sy = r.story;
+    if (ip) head.push(`- Input: ${ip.mode} (setting ${ip.controlMode}${ip.handheld ? ", handheld" : ""}), lock ${ip.pointerLocked ? "on" : "off"}, page ${ip.visibility}${ip.focus ? "" : " unfocused"}${ip.pauseReason ? ", paused by " + ip.pauseReason : ""}`);
+    if (md) head.push(`- Middle of the screen: ${md.top} (z ${md.z})${md.covers && md.covers.length ? ", covered by " + md.covers.join("; ") : ""}`);
+    if (sy) head.push(`- Story: ${sy.ch} scene ${sy.scene} beat ${sy.beat} for ${sy.beatT}s, waits ${sy.wait || "-"}${sy.cine ? ", cinematic " + sy.cine : ""}${sy.black ? ", black screen" : ""}${sy.phoneOpen ? ", phone open" : ""}${sy.toast ? ", notification " + sy.toast : ""}${sy.watchdog && sy.watchdog.n ? ", watchdog x" + sy.watchdog.n : ""}`);
     let where = `- Game: ${g.state}, ${g.mode || "-"}, screen ${g.screen || "-"}, windows [${(g.windows || []).join(", ")}]`;
     if (g.level != null) {
       const p = g.player || {}, w = g.weapon || {};
@@ -183,7 +213,9 @@ G.ReportStore = (function () {
     const out = head.join("\n"), max = C().summaryChars;
     const errs = (r.errors || []).slice(-3).reverse().map((e) => `${e.message}${e.count > 1 ? " (x" + e.count + ")" : ""}${e.where ? " at " + e.where : ""}\n${String(e.stack).split("\n").slice(0, 5).join("\n")}`);
     const lines = (r.logs || []).slice(-8).map((l) => `${l.level}: ${l.text}`);
-    const evs = (r.events || []).slice(-8).map((e) => e.type);
+    // (2026-11-30, B9: each with how long before the report it came -- an older report's events are listed as before)
+    const at = Date.parse(r.at) || 0;
+    const evs = (r.events || []).slice(-12).map((e) => e.type + (at && e.t ? " (-" + Math.max(0, at - e.t) + " ms)" : ""));
     let tail = "";
     if (errs.length) tail += "\n\n## Errors\n```\n" + errs.join("\n\n") + "\n```";
     if (lines.length) tail += "\n\n## Last log lines\n```\n" + lines.join("\n") + "\n```";

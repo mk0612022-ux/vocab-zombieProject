@@ -527,7 +527,20 @@ G.Story = (function () {
   // totals (the player comes back at the checkpoint; js/savemanager.js writes the save)
   window.addEventListener("pagehide", () => { if (run && !run.over && run.game) { commit(run.game); G.persist(true); } });
 
+  // (2026-11-30 bugfix) where a play-through is, for a bug report (js/bugreport.js) and the ?debug=1 hook: the
+  // chapter, scene, beat and how long it has waited, what it waits for, the black screen, a cinematic part, the
+  // phone and its notification, the objective
+  function debugState() {
+    if (!run) return null;
+    const sc = run.scene, b = sc && sc.beats ? sc.beats[run.beatI] : null, S = G.StoryScreen, P = G.StoryPhone, ph = P && P.state;
+    const wait = b && b.wait ? JSON.stringify(b.wait).slice(0, 120) : null;      // (a beat's wait is plain data)
+    return { ch: run.id, scene: sc && sc.id, sceneI: run.sceneI, beat: run.beatI, beatT: Math.round((run.beatT || 0) * 10) / 10, wait, cine: b && b.cine || null,
+      black: !!(S && S.state.black), skipping: run.skipping || null, over: !!run.over, phoneOpen: !!(P && P.isOpen && P.isOpen()),
+      toast: ph && ph.toast ? (ph.toast.sticky ? "sticky:" : "") + ph.toast.thread : null, toastsQueued: ph ? ph.toasts.length : 0,
+      objective: run.objective || null, watchdog: run.wd ? { kind: run.wd.kind, t: Math.round(run.wd.t * 10) / 10, shown: !!run.wd.shown, done: !!run.wd.done, n: run.wd.n || 0 } : null };
+  }
   return {
+    debugState,
     on, chapters, chapter, data, status, entries, missing, pairs, plan, level, open, restart, start,
     beginRun, update, commit, checkpoint, prologueDone, sceneReached, died, finish, teardown, hudHead, idleMeaning, idleLabel,
     vars, chose, onKey, arm, handsFree, onWrongShot, onShriek, sees, collect, noteWord, missedPairs,
