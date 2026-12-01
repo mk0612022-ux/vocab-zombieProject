@@ -836,11 +836,14 @@ body.touch-mode .kbd-only { display: none; }
 @media (max-width: 560px) { .cv-form, .cv-extra { grid-template-columns: 1fr; } }
 @media (max-height: 520px) { .cv-content { padding: 10px 12px; } .cv-intro { font-size: 0.75rem; margin-bottom: 6px; } .cv-list { max-height: none; } .cv-field input, .cv-field select { padding: 6px 8px; } }
 /* the way out stays on screen however many slots there are to scroll through */
-#screen-inventory > .row-center {
-  position: sticky; bottom: -20px; margin-top: 10px; padding: 10px 0 14px; width: 100%;
+/* (2026-11-30 bugfix, BUG-010: How to Play's buttons too -- its text runs past a tablet's screen, and Back sat at its
+   end: the page opened with nothing to press in sight, the soft-lock check's finding on a 1440x900 screen and an iPad) */
+#screen-inventory > .row-center, #screen-howtoplay > .row-center {
+  position: -webkit-sticky; position: sticky; bottom: -20px; margin-top: 10px; padding: 10px 0 14px; width: 100%;
   background: linear-gradient(180deg, rgba(5,7,10,0), rgba(5,7,10,0.96) 35%);
 }
-@media (max-height: 520px) { #screen-inventory > .row-center { padding: 6px 0 8px; margin-top: 4px; } }
+#screen-howtoplay > .row-center { flex-wrap: wrap; }
+@media (max-height: 520px) { #screen-inventory > .row-center, #screen-howtoplay > .row-center { padding: 6px 0 8px; margin-top: 4px; } }
 
 /* ================= Round 2: zombies ================= */
 /* a headshot: a bigger gold marker */
