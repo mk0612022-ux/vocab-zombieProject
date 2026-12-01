@@ -635,6 +635,20 @@ G.CONFIG = {
         { key: "storyReward", icon: "🎁" },
       ],
     },
+    // (2026-11-30 bugfix) what the update fixed: after the notes above are read (Story Mode's while it is on, else the
+    // update's), once for each player who played before, by their own id. A new player is shown none of them.
+    fixes: {
+      id: "fix20261130",
+      title: "news.fixTitle",
+      intro: "news.fixIntro",
+      items: [
+        { key: "fixPhone", icon: "📱" },
+        { key: "fixIpad", icon: "👆" },
+        { key: "fixPause", icon: "⏸️" },
+        { key: "fixGfx", icon: "🖥️" },
+        { key: "fixMore", icon: "🔧" },
+      ],
+    },
   },
   // ---------------- Story Mode (story series; js/story/*.js, docs/story/) ----------------
   //   enabled      false: no Story tab, no chapter can start (a save's story part stays, unused).

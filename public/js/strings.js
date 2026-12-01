@@ -1512,6 +1512,13 @@ G.STRINGS = {
     "news.storyAssist.t": "LEXA Assist", "news.storyAssist.d": "{assist} or the 💡 button takes one wrong answer away. An answer given with it leaves the word's memory box where it is.",
     "news.storyFind.t": "Collectibles and golden words", "news.storyFind.d": "14 things to find, four of them golden words that sparkle in gold. The chapter's Notebook keeps them, and there are six achievements to win.",
     "news.storyReward.t": "Rewards for your guns", "news.storyReward.d": "Finish the chapter for the Exam Day pistol skin; find all 14 for the LexiLens charm, which hangs on any gun.",
+    // (2026-11-30 bugfix: the notes on what this update fixed -- G.CONFIG.whatsNew.fixes, after the notes above)
+    "news.fixTitle": "Fixed in this update", "news.fixIntro": "{n} fixes, most of them for iPads and touch screens:",
+    "news.fixPhone.t": "Story Mode on a touch screen", "news.fixPhone.d": "The prologue's phone can always be reached: its message stays until it is read, and a button comes up if nothing happens.",
+    "news.fixIpad.t": "iPads", "news.fixIpad.d": "An iPad is known as a touch screen even when Safari asks for the desktop site.",
+    "news.fixPause.t": "Story Mode's pause menu", "news.fixPause.d": "Back to the last checkpoint; going to the Main Menu asks first; the Vocabulary and Weapon Logs open.",
+    "news.fixGfx.t": "Graphics", "news.fixGfx.d": "A slow device is offered a lower quality once. If the graphics stop, the game says so and offers Reload.",
+    "news.fixMore.t": "And more", "news.fixMore.d": "How to Play's buttons stay on screen, tall windows fit Safari's screen, and a bug report tells more.",
     "howto.body4": "<h3>Story Mode</h3>"
       + "<ul><li><b>Lost for Words</b>, Chapter 1 \"Escape the School\": a story of about 50 minutes, a prologue and 8 scenes, from the <b>Story</b> tab. The game saves at the end of every scene (and at a few points inside one): <b>Continue</b> takes you back there. The prologue can be skipped once you have seen it</li>"
       + "<li>The chapter's words come back three times: seen in the story, asked, then reviewed. Most of a group's words are the chapter's, the rest are words due in your review, and every answer counts in your <b>memory boxes</b> as in a level. Tap a dotted word in a line to see its card</li>"

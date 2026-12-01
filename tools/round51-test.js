@@ -21,7 +21,11 @@
 //      Story checkpoint played on from, the file round trip with its SHA-256 (a changed byte refused)
 //   I  the layout (BUG-002/008): the z-index scale in order, 100dvh after 100vh on the tall boxes (Safari's toolbar)
 //   J  the graphics context lost and given back (BUG-006): said, paused, nothing drawn, drawn again after
+//   L  "What's new": what the update fixed (G.CONFIG.whatsNew.fixes) -- after Story Mode's notes, once, five lines;
+//      a player new to the game shown none
 //   K  around it: the new strings in four languages, no raw keys, no errors
+//   (later in the run: D also opens the Vocabulary and Weapon Logs from Story Mode's pause menu -- BUG-011 -- and I
+//   checks How to Play's Back in reach as it opens -- BUG-010)
 // Load it into the game (in the lobby), then:
 //   const r = await G.Round51Test.run();   r.fail -> [] when everything passes
 window.G = window.G || {};
@@ -453,9 +457,37 @@ G.Round51Test = (function () {
         quit();
       }
 
+      // ================= L: "What's new" -- what the update fixed (G.CONFIG.whatsNew.fixes) =================
+      {
+        const WN = G.WhatsNew, F = G.CONFIG.whatsNew.fixes, S1 = G.CONFIG.whatsNew.story;
+        const unread = (id) => { delete G.save.tutorialSeen["news_" + id]; };
+        const isRead = (id) => !!G.save.tutorialSeen["news_" + id];
+        quit(); G.UI.menuOrigin = "lobby"; G.UI.goToMainMenu(); if (G.Dialog.isOpen()) G.Dialog.close();
+        G.save.tutorialDone = true;
+        ok("L the fixes' notes in the config: their own id, five lines, every set's key known to the test runner", F && F.id && F.items.length === 5 && WN.keys().includes("news_" + F.id), F && F.id);
+        unread(S1.id); unread(F.id);
+        ok("L an old player with both unread: Story Mode's notes first", WN.due() && WN.key() === "news_" + S1.id && !WN.fixes(), WN.key());
+        WN.maybeShow();
+        ok("L ...shown: Story Mode's", G.Dialog.isOpen() && dlgTitle() === G.T(S1.title), dlgTitle());
+        G.Dialog.choose(1);
+        ok("L read: then the fixes are due", isRead(S1.id) && WN.due() && WN.key() === "news_" + F.id && WN.fixes(), WN.key());
+        WN.maybeShow();
+        const items = Array.from(document.querySelectorAll("#dialog-body .news-item"));
+        ok("L ...shown: \"" + G.T(F.title) + "\", five lines, each with its title and text", G.Dialog.isOpen() && dlgTitle() === G.T(F.title) && items.length === 5 && items.every((li) => li.querySelector("b").textContent.length > 2 && li.querySelector("span span, .news-txt > span").textContent.length > 10), items.length);
+        G.Dialog.choose(1);
+        ok("L read too: nothing more due, the key back to Story Mode's (as before)", isRead(F.id) && !WN.due() && WN.key() === "news_" + S1.id, WN.key());
+        // a player new to the game: none of them, both marked read
+        G.save.learn.srs = {}; G.save.levelHighScores = {}; G.save.tutorialDone = false; if (G.save.meta) G.save.meta.playSec = 0; if (G.save.training) G.save.training.done = false;
+        unread(S1.id); unread(F.id);
+        const shownNew = WN.maybeShow();
+        ok("L a player new to the game: shown none, both sets marked read at once", !shownNew && !G.Dialog.isOpen() && isRead(S1.id) && isRead(F.id));
+        if (G.Dialog.isOpen()) G.Dialog.close();
+      }
+
       // ================= K: around it =================
       {
-        const KEYS = ["story.wd.phone", "story.wd.answer", "pause.storyCheckpoint", "pause.storyCheckpointQ", "pause.storyQuitQ", "pause.storyQuitText", "perf.offer", "perf.lower", "perf.keep", "gl.lost", "gl.reload"];
+        const KEYS = ["story.wd.phone", "story.wd.answer", "pause.storyCheckpoint", "pause.storyCheckpointQ", "pause.storyQuitQ", "pause.storyQuitText", "perf.offer", "perf.lower", "perf.keep", "gl.lost", "gl.reload",
+          "news.fixTitle", "news.fixIntro", "news.fixPhone.t", "news.fixPhone.d", "news.fixIpad.t", "news.fixIpad.d", "news.fixPause.t", "news.fixPause.d", "news.fixGfx.t", "news.fixGfx.d", "news.fixMore.t", "news.fixMore.d"];
         const missing = [];
         for (const l of ["th", "zh", "fr", "en"]) {
           await setLang(l);

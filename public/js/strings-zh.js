@@ -1468,6 +1468,12 @@ G.STRINGS.zh = {
     "news.storyAssist.t": "LEXA 辅助", "news.storyAssist.d": "按 {assist} 或 💡 按钮去掉一个错误答案。借助它答出的单词，记忆盒保持不变。",
     "news.storyFind.t": "收集品与金色单词", "news.storyFind.d": "14 件物品等你寻找，其中有 4 个闪着金光的金色单词。本章的笔记本会记下它们，还有 6 项成就可以达成。",
     "news.storyReward.t": "枪械奖励", "news.storyReward.d": "通关本章获得 Exam Day 手枪皮肤；集齐 14 件获得 LexiLens 挂饰，可挂在任何枪上。",
+    "news.fixTitle": "本次更新的修复", "news.fixIntro": "{n} 项修复，大多针对 iPad 和触摸屏：",
+    "news.fixPhone.t": "触摸屏上的剧情模式", "news.fixPhone.d": "序章里的手机总能打开：消息会一直显示到你读过为止，如果什么都没发生，会出现一个按钮。",
+    "news.fixIpad.t": "iPad", "news.fixIpad.d": "即使 Safari 请求桌面版网站，iPad 也会被识别为触摸屏。",
+    "news.fixPause.t": "剧情模式的暂停菜单", "news.fixPause.d": "可以回到上一个存档点；回主菜单前会先确认；词汇记录和武器记录可以打开。",
+    "news.fixGfx.t": "画面", "news.fixGfx.d": "运行较慢的设备会收到一次降低画质的建议。如果画面停止工作，游戏会提示并提供重新加载。",
+    "news.fixMore.t": "其他", "news.fixMore.d": "玩法说明的按钮始终留在屏幕上，较高的窗口能放进 Safari 的屏幕，错误报告包含更多信息。",
     "howto.body4": "<h3>剧情模式</h3>"
       + "<ul><li><b>Lost for Words</b> 第 1 章“Escape the School”：约 50 分钟的故事，包括序章和 8 个场景，从<b>剧情</b>标签页开始。每个场景结束时（以及场景中的少数位置）游戏会存档，<b>继续</b>会带你回到那里。看过一次后可以跳过序章</li>"
       + "<li>本章单词会出现三次：在故事中看到、被提问、再复习。每组单词大多来自本章，其余是你到期要复习的词，每个答案都像关卡中一样计入<b>记忆盒</b>。点按台词中带虚线的单词可查看词卡</li>"

@@ -1468,6 +1468,12 @@ G.STRINGS.fr = {
     "news.storyAssist.t": "LEXA Assist", "news.storyAssist.d": "{assist} ou le bouton 💡 retire une mauvaise réponse. Une réponse donnée avec son aide laisse la boîte de mémoire du mot où elle est.",
     "news.storyFind.t": "Objets et mots d'or", "news.storyFind.d": "14 objets à trouver, dont quatre mots d'or qui scintillent. Le Carnet du chapitre les garde, et six succès sont à gagner.",
     "news.storyReward.t": "Récompenses pour vos armes", "news.storyReward.d": "Finissez le chapitre pour le skin de pistolet Exam Day ; trouvez les 14 objets pour la breloque LexiLens, à accrocher à n'importe quelle arme.",
+    "news.fixTitle": "Corrigé dans cette mise à jour", "news.fixIntro": "{n} corrections, surtout pour les iPad et les écrans tactiles :",
+    "news.fixPhone.t": "Le mode Histoire sur écran tactile", "news.fixPhone.d": "Le téléphone du prologue est toujours accessible : son message reste jusqu'à ce qu'il soit lu, et un bouton apparaît si rien ne se passe.",
+    "news.fixIpad.t": "iPad", "news.fixIpad.d": "Un iPad est reconnu comme écran tactile même quand Safari demande la version ordinateur du site.",
+    "news.fixPause.t": "Le menu pause du mode Histoire", "news.fixPause.d": "Retour au dernier point de sauvegarde ; aller au menu principal demande d'abord ; les journaux des mots et des armes s'ouvrent.",
+    "news.fixGfx.t": "Graphismes", "news.fixGfx.d": "Un appareil lent se voit proposer une fois une qualité plus basse. Si les graphismes s'arrêtent, le jeu le dit et propose de recharger.",
+    "news.fixMore.t": "Et aussi", "news.fixMore.d": "Les boutons de Comment jouer restent à l'écran, les grandes fenêtres tiennent dans l'écran de Safari, et un rapport de bug en dit plus.",
     "howto.body4": "<h3>Mode Histoire</h3>"
       + "<ul><li><b>Lost for Words</b>, chapitre 1 « Escape the School » : une histoire d'environ 50 minutes, un prologue et 8 scènes, depuis l'onglet <b>Histoire</b>. Le jeu sauvegarde à la fin de chaque scène (et à quelques endroits au milieu) : <b>Continuer</b> vous y ramène. Le prologue peut être passé une fois vu</li>"
       + "<li>Les mots du chapitre reviennent trois fois : vus dans l'histoire, demandés, puis révisés. La plupart des mots d'un groupe sont ceux du chapitre, les autres sont des mots à réviser, et chaque réponse compte dans vos <b>boîtes de mémoire</b> comme dans un niveau. Touchez un mot souligné en pointillés dans une réplique pour voir sa carte</li>"

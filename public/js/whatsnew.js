@@ -26,17 +26,23 @@ G.WhatsNew = (function () {
   // (story series, round 12) the notes due now: Story Mode's (G.CONFIG.whatsNew.story) while Story
   // Mode is on, else the update's. Each set is read once, by its own id
   const story = () => !!(W().story && W().story.id && G.Story && G.Story.on && G.Story.on());
-  const C = () => (story() ? Object.assign({ delay: W().delay }, W().story) : W());
+  // (2026-11-30 bugfix) the sets in their turn: Story Mode's notes (or the update's, with it off), then what the
+  // update fixed (G.CONFIG.whatsNew.fixes) -- the first one not read is the one due; all read, the first as before
+  const read = (id) => !!(G.save && G.save.tutorialSeen && G.save.tutorialSeen["news_" + id]);
+  const sets = () => [story() ? Object.assign({ delay: W().delay }, W().story) : W(), W().fixes ? Object.assign({ delay: W().delay }, W().fixes) : null].filter((s) => s && s.id);
+  const C = () => { const list = sets(); return list.find((s) => !read(s.id)) || list[0] || W(); };
+  const fixes = () => !!(W().fixes && C().id === W().fixes.id);
   const on = () => !!(G.CONFIG.expansion && G.CONFIG.expansion.whatsNew) && !!C().id;
   const key = () => "news_" + C().id;
   // every set's key, whatever is on (the test runner marks them all read)
-  const keys = () => [W().id, W().story && W().story.id].filter(Boolean).map((id) => "news_" + id);
+  const keys = () => [W().id, W().story && W().story.id, W().fixes && W().fixes.id].filter(Boolean).map((id) => "news_" + id);
 
   function seen() { return !!(G.save && G.save.tutorialSeen && G.save.tutorialSeen[key()]); }
-  function mark() {
+  function mark(all) {
     if (!G.save) return;
     G.save.tutorialSeen = G.save.tutorialSeen || {};
-    G.save.tutorialSeen[key()] = true;
+    // (all: every set in turn now -- a player new to the game is shown none of them)
+    (all ? sets().map((s) => "news_" + s.id) : [key()]).forEach((k) => { G.save.tutorialSeen[k] = true; });
     G.persist();
   }
   // new to the game: nothing learnt, no score, the first level's cards never seen
@@ -66,7 +72,7 @@ G.WhatsNew = (function () {
       icon: "✨", title: T(C().title || "news.title"), cls: "news-box", body: body(),
       buttons: [
         // (Story Mode's notes: How to Play opens at its Story Mode part)
-        { label: T("news.help"), action: () => { const st = story(); mark(); if (G.UI) G.UI.showScreen("screen-howtoplay"); if (st && G.UI && G.UI.helpAt) G.UI.helpAt("story"); } },
+        { label: T("news.help"), action: () => { const st = story() && !fixes(); mark(); if (G.UI) G.UI.showScreen("screen-howtoplay"); if (st && G.UI && G.UI.helpAt) G.UI.helpAt("story"); } },
         { label: T("news.ok"), primary: true, cancel: true, action: () => mark() },
       ],
     });
@@ -79,8 +85,8 @@ G.WhatsNew = (function () {
   // from the Main Menu: once, for a player who played before these notes
   function maybeShow() {
     if (!due()) return false;
-    if (isNew()) { mark(); return false; }
+    if (isNew()) { mark(true); return false; }
     return open();
   }
-  return { open, due, seen, maybeShow, isNew, key, keys, body, on, story };
+  return { open, due, seen, maybeShow, isNew, key, keys, body, on, story, fixes };
 })();
