@@ -17,3 +17,8 @@ playwright-report/
 # user's own copies, kept on this computer; GUN_REFERENCE.md itself is in the repo
 docs/reference/guns/images/
 docs/reference/guns/audio/
+
+# (2026-12-02) other tools' output and reference video clips -- never in the repo
+coverage/
+*.log
+*.mov
