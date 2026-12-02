@@ -35,12 +35,15 @@ New-NetFirewallRule -DisplayName "Vocab Zombie 8080" -Direction Inbound -Protoco
 
 ## นำขึ้นเว็บ (Cloudflare Workers)
 
-`wrangler.jsonc` ที่ root บอก Cloudflare ให้อัปโหลดเฉพาะ `public/` (ไฟล์ละไม่เกิน 25 MiB) Worker ชื่อ `vocab-zombieproject`
-เชื่อมกับ branch `main` แล้ว จึง deploy ใหม่เองทุกครั้งที่ push
+Worker ชื่อ `vocab-zombieproject` เชื่อมกับ branch `main` จึง deploy ใหม่เองทุกครั้งที่ push (Workers Builds รัน `npx wrangler deploy`)
+`wrangler.jsonc` ที่ root ตั้ง `"assets": { "directory": "./public" }` จึงอัปโหลดเฉพาะไฟล์ใน `public/` (ไฟล์ละไม่เกิน 25 MiB ไม่เกิน 20,000 ไฟล์)
+เกมอยู่ที่ `/` ของเว็บ ส่วน tools, docs, tests และ `.git` ไม่ขึ้นเว็บ
 
-ตั้งค่าครั้งเดียวในหน้า Cloudflare เพื่อให้เลขเวอร์ชันสร้างใหม่ทุก deploy:
-Workers & Pages → `vocab-zombieproject` → Settings → Build → Build configuration → Edit →
-**Build command** = `node tools/make-version.mjs` → Save (Deploy command คง `npx wrangler deploy` ไว้)
+ค่าในหน้า Cloudflare: Workers & Pages → `vocab-zombieproject` → Settings → Build → Build configuration
+- **Deploy command** = `npx wrangler deploy` ไม่เติม `--assets` (flag นี้ทับค่าใน `wrangler.jsonc`)
+- **Root directory** ว่างไว้ (`wrangler.jsonc` อยู่ที่ root ของ repo)
+- **Build command** ไม่บังคับ: ว่างไว้ = ใช้ `public/version.json` ที่ commit มา (สร้างด้วย `make-version.ps1` ก่อน commit)
+  ใส่ `node tools/make-version.mjs` = สร้าง `version.json` ใหม่ตอน deploy, เติม `node tools/check-assets.mjs` = build ล้มพร้อมบอกเหตุถ้าโฟลเดอร์ assets ผิด
 
 ก่อน push ตรวจ path ตัวพิมพ์เล็ก-ใหญ่, ไฟล์ตกหล่น, ไฟล์ใหญ่เกิน, ไฟล์ส่วนตัวใน `public/` และ `version.json`:
 
@@ -48,6 +51,14 @@ Workers & Pages → `vocab-zombieproject` → Settings → Build → Build confi
 powershell -ExecutionPolicy Bypass -File .\tools\make-version.ps1 -Message "อธิบายสิ่งที่แก้"
 powershell -ExecutionPolicy Bypass -File .\tools\check-paths.ps1
 ```
+
+เครื่องที่มี Node ตรวจโฟลเดอร์ที่ Cloudflare จะอัปโหลดได้ด้วย `node tools/check-assets.mjs` (อ่านโฟลเดอร์จาก `wrangler.jsonc`
+ล้มถ้ามีไฟล์เกิน 25 MiB, เกิน 20,000 ไฟล์ หรือมี `.git/`, `node_modules/`, `.env`, `*.pem`, `wrangler.*`, ไฟล์ทดสอบ)
+
+ถ้า build ล้มด้วย **Asset too large** ที่ไฟล์ใน `.git/objects/pack/` แปลว่าโฟลเดอร์ assets กลายเป็น root ของ repo:
+ใน log บรรทัด `Read N files from the assets directory ...` ต้องลงท้ายด้วย `/opt/buildhome/repo/public`
+ถ้าไม่ใช่ ให้ดูว่า Deploy command มี `--assets` หรือไม่ และ commit ที่ build มี `wrangler.jsonc` หรือไม่
+(build วันที่ 1 ต.ค. 2026 ล้มแบบนี้เพราะ `wrangler.jsonc` เพิ่งเข้ามาใน 9eb043d วันที่ 6 ต.ค. — อย่ากด Retry ที่ build เก่า เพราะจะ build commit เดิม)
 
 เล่นแบบแอป (PWA): เปิดลิงก์ของเกมใน Safari (iPad/iPhone) → ปุ่มแชร์ → **Add to Home Screen**
 หรือใน Chrome (Android) → เมนู → **Install app** เกมจะเปิดเต็มจอเหมือนแอป และเล่นได้แม้ไม่มีเน็ตหลังเปิดครั้งแรก
