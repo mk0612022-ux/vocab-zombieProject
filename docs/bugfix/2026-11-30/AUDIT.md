@@ -35,6 +35,8 @@ Policy:
 | A-05 | Pointer lock | P3 | Refused lock (Chrome refuses a request just after Escape) | `G.Input.requestPointerLock` swallows the refusal (pre-existing, commented) | — (a refusal is normal there; routing it to the error list would flood reports) | e2e flow 5 | recorded |
 | A-06 | Touch layout editor | P3 | Touch controls: Settings → edit the layout → Reset | The one native `confirm()` in the game (touchcfg.js); it stops the page until answered, and a controller cannot answer it | — (works on an iPad, text in four languages; G.Dialog would match the rest) | monkey (answered there) | recorded |
 | T-01 | Test machine | — | Headless Edge (SwiftShader) with Story Mode's real loop running | The page stops in native GPU code; not reproducible on a real GPU | Tests step the game by hand (as the suites do) | — | test environment, not the game |
+| T-02 | Test runner | — | A monkey run cut off mid-way (a native dialog held the page), then suites 47 and 48 | The test profile kept settings a random tap had changed: Story Mode's difficulty, the HUD's sizes | `tools/dev/suites.js` puts every setting back to its default before a suite | suites 47 (135/135) and 48 (122/122) on rerun | fixed `58694fa` |
+| T-03 | Test runner | — | A story suite finishes Chapter 1, then suite 34 runs | The test profile kept Chapter 1 "done", so its reward (the Exam Day skin) unlocked in "nothing learnt: only what is free" | `suites.js` clears Story Mode's progress with the learning data | suite 34 (84/84) on rerun | fixed `508f03b` |
 
 ## C1: the automatic scan (`tests/audit/scan-risks.ps1` → `scan.txt`)
 

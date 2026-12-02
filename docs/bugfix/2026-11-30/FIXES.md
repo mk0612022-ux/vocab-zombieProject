@@ -180,3 +180,29 @@ found it on the story run: five times in two minutes on the 1440 profile, once o
 
 **Tests.** Suite 51 section D: both logs open from Story Mode's pause menu, with words and guns listed, and Back
 returns to the pause menu. The monkey test's story runs.
+
+## The update's notes in the game — `4a62d58`
+
+A player who has played before sees one "What's new" window on the next Main Menu, in their language (English,
+Thai, Chinese, French): "Fixed in this update", five lines.
+
+- 📱 Story Mode on a touch screen
+- 👆 iPads
+- ⏸️ Story Mode's pause menu
+- 🖥️ Graphics
+- 🔧 And more
+
+It is the set after Story Mode's own notes: whoever has not read those sees them first, and this one on the next
+visit. A new player sees neither: their first Main Menu marks every set read. The set is `G.CONFIG.whatsNew.fixes`
+(`js/config.js`), its text the `news.fix*` keys in the four `strings*.js`. Suite 51 section L covers the order, that it
+shows once, and that a new player sees none; section K covers the keys in four languages.
+
+## The test runner — `58694fa`, `508f03b`
+
+Two failures in the final regression came from the test profile, not the game (AUDIT.md T-02, T-03).
+`tools/dev/suites.js` now puts back before every suite:
+
+- every setting, at its default
+- Story Mode's progress, with the learning data
+
+Suites 47, 48 and 34 then passed in full.

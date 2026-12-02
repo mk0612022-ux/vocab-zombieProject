@@ -39,13 +39,15 @@ Branch `fix/2026-11-30-ipad-freeze-audit`, made from 387da41 (Story Mode open to
 - [x] E2E flows 1–10 on the three profiles (`tests/e2e/flows.js` / `flows.ps1`) + a real tap on the phone on the iPad profile: 10/10 each, tap PASS
 - [x] Unit-style checks in the page (no `node --test`, no Node): SRS (suites 12, 14), save migration (30), checksum (30, 51 H), input mode by device incl. the iPad desktop user agent (51 G)
 - [x] Test commands written in `tests/README.md` (no `package.json`: no Node on this machine, and a `package.json` beside `public/` could make the Cloudflare build try `npm install`)
-- [ ] The full regression: every suite, results in TEST-RESULTS.md
+- [x] The full regression: every suite (50, 4,222 checks), results in TEST-RESULTS.md. 47 pass in full (5 of them
+  when run again alone, two after fixes in the test runner: `58694fa`, `508f03b`). 3 fail on checks this machine or
+  chance decides (18 C, 22 A, suite 23's audio timing), and those fail on main's code too.
 
 ## Phase E — version, docs, deploy
 
 - [x] In-game changelog: "What's new" gets a set on the fixes (`G.CONFIG.whatsNew.fixes`, four languages) — 4a62d58
 - [ ] `public/version.json` by `tools/make-version.ps1`
-- [ ] Docs: REPRO.md, AUDIT.md, FIXES.md, TEST-RESULTS.md, CHECKLIST.md
+- [x] Docs: REPRO.md, AUDIT.md, FIXES.md, TEST-RESULTS.md, CHECKLIST.md
 - [ ] thai-scan, check-strings, check-paths, no secret in `public/`
 - [ ] Deploy: the owner merges and pushes; Cloudflare deploys from `main` (the commands are in the report)
 
