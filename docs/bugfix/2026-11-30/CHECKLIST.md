@@ -46,9 +46,9 @@ Branch `fix/2026-11-30-ipad-freeze-audit`, made from 387da41 (Story Mode open to
 ## Phase E — version, docs, deploy
 
 - [x] In-game changelog: "What's new" gets a set on the fixes (`G.CONFIG.whatsNew.fixes`, four languages) — 4a62d58
-- [ ] `public/version.json` by `tools/make-version.ps1`
+- [x] `public/version.json` by `tools/make-version.ps1`: 2026.12.02-1832
 - [x] Docs: REPRO.md, AUDIT.md, FIXES.md, TEST-RESULTS.md, CHECKLIST.md
-- [ ] thai-scan, check-strings, check-paths, no secret in `public/`
+- [x] thai-scan (0 lines), check-strings (3103 keys × 4), check-paths, no secret in `public/`
 - [ ] Deploy: the owner merges and pushes; Cloudflare deploys from `main` (the commands are in the report)
 
 ## Phase F — the report (Thai, 7 headings)
