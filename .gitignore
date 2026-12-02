@@ -10,6 +10,9 @@ vocab-zombie-save.json
 # local state of npx wrangler dev / deploy
 .wrangler/
 node_modules/
+# (2026-12-02) what a Playwright run writes, if one is ever set up -- results, not the game
+test-results/
+playwright-report/
 # (gun reference pass) frames and spectrograms of the reference clips -- the
 # user's own copies, kept on this computer; GUN_REFERENCE.md itself is in the repo
 docs/reference/guns/images/
